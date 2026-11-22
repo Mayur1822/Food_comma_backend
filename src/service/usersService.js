@@ -23,10 +23,10 @@ const {findUser,createUser,updateUser}=require("../repository/usersRepository.js
                     statusCode:500
                 }
             }
-            const accessToken=jwt.sign({id:response._id,email:userDetails.email},
+            const accessToken=jwt.sign({id:response._id,email:response.email,role:response.role},
                 ACCESS_TOKEN_SECRET,{expiresIn:ACCESS_TOKEN_EXPIRE}
             )
-            const refreshToken=jwt.sign({id:response._id,email:userDetails.email},
+            const refreshToken=jwt.sign({id:response._id,email:response.email,role:response.role},
                 REFRESH_TOKEN_SECRET,{expiresIn:REFRESH_TOKEN_EXPIRE}
             )
             const hashedRefreshToken=crypto.createHash("sha256")

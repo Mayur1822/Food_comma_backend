@@ -23,9 +23,9 @@ async function loginUser(userDetails)
         }
 
     }
-    const accessToken= jwt.sign({email:user.email,id:user._id},ACCESS_TOKEN_SECRET,
+    const accessToken= jwt.sign({email:user.email,id:user._id,role:user.role},ACCESS_TOKEN_SECRET,
         {expiresIn:ACCESS_TOKEN_EXPIRE});
-    const refreshToken=jwt.sign({email:user.email,id:user._id},REFRESH_TOKEN_SECRET,
+    const refreshToken=jwt.sign({email:user.email,id:user._id,role:user.role},REFRESH_TOKEN_SECRET,
         {expiresIn:REFRESH_TOKEN_EXPIRE})
     const hashedRefreshToken=crypto.createHash("sha256")
                                    .update(refreshToken)

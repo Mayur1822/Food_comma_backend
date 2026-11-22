@@ -52,6 +52,11 @@ const usersSchema=new mongoose.Schema({
     resetPasswordTokenExpiry:{
         type:Date,
         default:null
+    },
+    role:{
+        type :String,
+        enum:['USER','ADMIN'],
+        default:"USER"
     }
 },{timestamps:true});
 usersSchema.pre('save',async function(){

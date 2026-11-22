@@ -1,5 +1,7 @@
 const jwt =require("jsonwebtoken");
 const{ACCESS_TOKEN_SECRET}=require("../config/serverConfig.js");
+const unauthorizedError=require("../utils/unauthorizedError.js");
+const AppError = require("../utils/AppError.js");
 async function isloggedin(req,res,next){
     const token =req.cookies.accessToken;
     if(!token)
@@ -22,10 +24,43 @@ async function isloggedin(req,res,next){
         })
     }
 req.user={email:decoded.email,
-         id:decoded.id
-
+         id:decoded.id,
+         role:decoded.role
 }
+
+
+
 
 next()
 }
-module.exports={isloggedin};
+async function isAdmin(req,res,next){
+    try{
+        if(req.user.role==='ADMIN'){
+            next();
+        }else{
+         throw new unauthorizedError();   
+        }
+         
+    }
+    catch(error){
+     if(error instanceof AppError){
+        return res.status(error.statusCode).json({
+            success:false,
+            message:error.message,
+            data:{},
+            error:error
+
+
+        })
+    }
+     return res.status(500).json({
+        success:false,
+        message:"internal server error",
+        data:{},
+        error:error
+     })
+    
+     }
+    }
+
+module.exports={isloggedin,isAdmin};
