@@ -3,7 +3,8 @@ const crypto=require("crypto");
 const {ACCESS_TOKEN_SECRET,ACCESS_TOKEN_EXPIRE,
     REFRESH_TOKEN_SECRET,REFRESH_TOKEN_EXPIRE}=require("../config/serverConfig.js")
 const {findUser,createUser,updateUser}=require("../repository/usersRepository.js")
-    async function registerUser(userDetails)
+const {createCart}=require("../repository/cartRepository.js");    
+async function registerUser(userDetails)
         {
             const user=await  findUser({
                 email:userDetails.email,
@@ -33,10 +34,10 @@ const {findUser,createUser,updateUser}=require("../repository/usersRepository.js
                                             .update(refreshToken)
                                             .digest("hex");
            const updatedUser= await updateUser(response._id,{refreshToken:hashedRefreshToken});
-
-
-
-
+           await createCart(response._id); 
+     
+      
+              
             
             return{response,accessToken,refreshToken};
 

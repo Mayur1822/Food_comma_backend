@@ -1,10 +1,6 @@
 const express =require("express")
+const {isloggedin}  =require("../validator/authValidator.js")
 const router=express.Router();
-router.get("/:id",(req,res)=>{
-    console.log(req.body);
-    return res.status(200).json({
-        message:"welcome to cart id route"
-    })
-    
-});
+const {getCartByUser}=require("../controller/cartController.js");
+router.get("/",isloggedin,getCartByUser);
 module.exports=router;

@@ -27,11 +27,12 @@ async function createUser (req,res){
 
 
     }catch(error){
-       
+       console.log("Error Name ",error.name)
+console.log("Error Message ",error.message);
         
-        return res.status(error.statusCode).json({
+        return res.status(error.statusCode||500).json({
         success:false,
-        message : error.reason,
+        message : error.reason||"something went wrong try again later",
         data:{},
         error:error
 
