@@ -23,10 +23,16 @@ const productSchema=new mongoose.Schema({
         enum:["veg","non veg","drinks","sides"],
         default:"veg"
     },
+
     inStock:{
         type:Boolean,
         required:[true,"InStock must be provided"],
         default:true
+    },
+    quantity:{
+        type:Number,
+        required:true,
+        default:10
     }
 
 
