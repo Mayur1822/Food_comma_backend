@@ -18,7 +18,8 @@ async function createCart(userId){
 }
 async function getCartByUserId(id){
     try{
-         const response=await Cart.findOne({user:id});
+         const response=await Cart.findOne({user:id}) ;
+         await response.populate('items.product');
          return response;
     }catch(error){
       console.log(error)

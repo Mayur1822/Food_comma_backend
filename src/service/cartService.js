@@ -1,8 +1,17 @@
+``
 const {getCartByUserId:getCartByUserRepository}=require("../repository/cartRepository.js");
 const resourceNotFoundError=require("../utils/resourceNotFoundError.js");
 const badRequestError=require("../utils/badRequestError.js")
 const AppError=require("../utils/AppError.js")
 const {findProductById:findProductByIdRepository}=require("../repository/productRepository.js")
+       
+function findItemsInCart(cart,productId){
+ 
+let index=cart.items.findIndex(item=>{
+    return item.product._id ==productId   
+    })
+    return index;    
+}
 async function getCartByUser(id){
     const response=await getCartByUserRepository(id);
     if(!response){
@@ -10,27 +19,72 @@ async function getCartByUser(id){
     }
     return response;
 }
-async function addProductToCart(userId,productId){
+async function modifyCart(userId,productId,shouldAdd){
     const cart=await getCartByUserRepository(userId);
     const product=await findProductByIdRepository(productId);
     if(!product){
-      throw new badRequestError(["The Product is not Avalible"]);
+      throw new resourceNotFoundError('Product');
+      
+    }
+    if(!product.inStock || product.quantity<=0){
+      throw new AppError("Product is out of stock",400);
+    }
+    const quantityValue=shouldAdd?1:-1;
+    let index=findItemsInCart(cart,productId);
+            
+    if(shouldAdd) 
+         {
+                          
+            if(index!=-1)
+                {
+               if(product.quantity>cart.items[index].quantity){
+                   cart.items[index].quantity+=quantityValue;
+               }
+
+                         
+                  
+                else{
+                     
+                    throw new AppError("product is out of stock",400)
+                }
+                
+                      
+                             
+                       }
+            else{
+                 
+           
+                cart.items.push({product:product});                 
+            }  
+            await cart.save()
+           return cart;
+           
+             }
+    else{
+
+        if(index!=-1){
+            
+        if(cart.items[index].quantity>1){
+            
+            cart.items[index].quantity+=quantityValue
+           
+        }
+        else{
+             
+            cart.items=cart.items.filter(item=>item.product._id!=productId);
+        }
+        }
+        else{ 
+            
+           
+
+              throw new AppError("product is not found for removal",400);
+         }
+         await cart.save()
+          return cart;
 
     }
-    if(!product.inStock && product.quantity<=0){
-      throw new AppError("Product is out of stock",404);
-    }
-    let itemFound=false;
-    cart.items.forEach(item=>{
-        if(item.product.toString()===productId){
-            item.quantity++;
-            itemFound=true;
         }
-    })
-    if(!itemFound){
-        cart.items.push({product:productId});
-    }
-    await cart.save()
-    return cart;
-}
-module.exports={getCartByUser,addProductToCart};
+     
+
+module.exports={getCartByUser,modifyCart};

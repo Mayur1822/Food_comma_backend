@@ -1,4 +1,4 @@
-const {getCartByUser:getCartByUserService,addProductToCart:addProductToCartService}=require("../service/cartService.js");
+const {getCartByUser:getCartByUserService,modifyCart:modifyCartService}=require("../service/cartService.js");
 const AppError=require("../utils/AppError.js");
 async function getCartByUser(req,res){
     try{
@@ -31,12 +31,12 @@ async function getCartByUser(req,res){
     })    
 }
 }
-async function addProductToCart(req,res){
+async function modifyCart(req,res){
     try{
-        const cart=await addProductToCartService(req.user.id,req.params.productId);
+        const cart=await modifyCartService(req.user.id,req.params.productId,req.params.operation==='add');
         return res.status(200).json({
             success:true,
-            message:"Product added to cart successfully",
+            message:"Cart is modified successfully",
             data:cart,
             error:{}
         })
@@ -62,4 +62,4 @@ async function addProductToCart(req,res){
     }
 
 }
-module.exports={getCartByUser,addProductToCart};
+module.exports={getCartByUser,modifyCart};
