@@ -85,6 +85,17 @@ async function modifyCart(userId,productId,shouldAdd){
 
     }
         }
+        async function clearCartByUser(userId){
+          
+             const cart=await getCartByUserRepository(userId)
+              if(!cart){
+              throw new resourceNotFoundError("Cart");  
+              }
+            cart.items=[];
+            await cart.save();
+            return cart;
+        }
+        
      
 
-module.exports={getCartByUser,modifyCart};
+module.exports={getCartByUser,modifyCart,clearCartByUser};
