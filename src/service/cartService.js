@@ -1,5 +1,5 @@
 ``
-const {getCartByUserId:getCartByUserRepository}=require("../repository/cartRepository.js");
+const {clearCartByUser:clearCartByUserRepository,getCartByUserId:getCartByUserRepository}=require("../repository/cartRepository.js");
 const resourceNotFoundError=require("../utils/resourceNotFoundError.js");
 const badRequestError=require("../utils/badRequestError.js")
 const AppError=require("../utils/AppError.js")
@@ -27,7 +27,7 @@ async function modifyCart(userId,productId,shouldAdd){
       
     }
     if(!product.inStock || product.quantity<=0){
-      throw new AppError("Product is out of stock",400);
+      throw new badRequestError(["Product is out of stock"]);
     }
     const quantityValue=shouldAdd?1:-1;
     let index=findItemsInCart(cart,productId);
@@ -45,8 +45,8 @@ async function modifyCart(userId,productId,shouldAdd){
                   
                 else{
                      
-                    throw new AppError("product is out of stock",400)
-                }
+                  throw new badRequestError(["Product is out of stock"]);
+                 }
                 
                       
                              
@@ -78,8 +78,8 @@ async function modifyCart(userId,productId,shouldAdd){
             
            
 
-              throw new AppError("product is not found for removal",400);
-         }
+              throw new badRequestError(["Product is not found for removal"]);
+          }
          await cart.save()
           return cart;
 
@@ -87,12 +87,11 @@ async function modifyCart(userId,productId,shouldAdd){
         }
         async function clearCartByUser(userId){
           
-             const cart=await getCartByUserRepository(userId)
+             const cart=await clearCartByUserRepository(userId)
               if(!cart){
               throw new resourceNotFoundError("Cart");  
               }
-            cart.items=[];
-            await cart.save();
+    
             return cart;
         }
         

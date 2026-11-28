@@ -31,5 +31,20 @@ async function getCartByUserId(id){
       throw new internalServerError();
     }
 }
+ async function clearCartByUser(userId){
+             try{
+               
+             const cart=await getCartByUserId(userId)
+              if(!cart){
+              throw new resourceNotFoundError("Cart");  
+              }
+            cart.items=[];
+            await cart.save();
+            return cart;
+             }catch(error){
+               console.log(error);
+             }
+        }
+       
 
-module.exports={createCart,getCartByUserId};
+module.exports={createCart,getCartByUserId,clearCartByUser};
