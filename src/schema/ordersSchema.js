@@ -1,5 +1,5 @@
 const mongoose =require("mongoose");
-const ordersSchema=new Schema({
+const ordersSchema=new mongoose.Schema({
     user:{
         type:mongoose.Schema.Types.ObjectId,
         required:true,
@@ -40,5 +40,5 @@ const ordersSchema=new Schema({
         default:'CASH'
     }
 },{timeStamps:true});
-const Order=('Order',ordersSchema);
+const Order=mongoose.model('Order',ordersSchema);
 module.exports=Order;

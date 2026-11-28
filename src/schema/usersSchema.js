@@ -57,6 +57,10 @@ const usersSchema=new mongoose.Schema({
         type :String,
         enum:['USER','ADMIN'],
         default:"USER"
+    },
+    address:{
+        type:String,
+        minlength:[10,"address should atleast be 10 character long"]
     }
 },{timestamps:true});
 usersSchema.pre('save',async function(){

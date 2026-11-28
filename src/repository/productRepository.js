@@ -38,7 +38,7 @@ async function updateProductById(id,productDetails){
 
         else if(!productDetails)
         { 
-            throw new badRequestError();
+            throw new badRequestError(["Parameter not provided for update"]);
         }
         else if(error.name==="ValidationError")
         {
