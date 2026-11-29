@@ -1,4 +1,6 @@
-const {createOrder:createOrderService}=require("../repository/orderRepository.js");
+const {createOrder:createOrderRepository,getOrderByUserId:getAllOrderOfUserRepository,
+getOrderById:getOrderRepository,updateOrderStaus:updateOrderStausRepository
+}=require("../repository/orderRepository.js");
 const {getCartByUserId:getCartByUserRepository}=require("../repository/cartRepository.js");
 const {findUser}=require("../repository/usersRepository.js");
 const resourceNotFoundError=require("../utils/resourceNotFoundError.js");
@@ -28,7 +30,7 @@ async function createOrder(userId,paymentMethod){
     orderObject.status="ORDERED";
     orderObject.address=user.address;
     orderObject.paymentMethod=paymentMethod;
-    const order= await createOrderService(orderObject);
+    const order= await createOrderRepository(orderObject);
     if(!order){
         throw new internalServerError();
     }
@@ -37,4 +39,31 @@ return order;
 
 
 }
-module.exports={createOrder};
+async function getAllOrderOfUser(userId){
+    const order=await getAllOrderOfUserRepository(userId);
+    if(!order){
+        throw new resourceNotFoundError('Order');
+    }
+    return order;
+    
+}
+async function getOrder(orderId){
+    const order=await getOrderRepository(orderId);
+    if(!order){
+        throw new resourceNotFoundError('Order');
+    }
+    return order;
+    
+}
+async function updateOrderStaus(orderId,status){
+    const order=await updateOrderStausRepository(orderId,status);
+    if(!order){
+        throw new resourceNotFoundError('Order');
+
+9    }
+    return order;
+    
+}
+
+
+module.exports={createOrder,getAllOrderOfUser,getOrder,updateOrderStaus};
