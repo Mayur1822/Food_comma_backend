@@ -1,4 +1,6 @@
 const express=require("express");
+const cors =require("cors");
+const cookieParser=require("cookie-parser")
 const morgan =require("morgan");
 const productRouter=require("./routes/productRoute.js")
 const usersRouter=require("./routes/usersRoute.js");
@@ -12,12 +14,16 @@ app.use(morgan("combined"));
 app.use(express.json());
 app.use(express.text());
 app.use(express.urlencoded({extended:true}));
-app.use(cookieParser());
 app.use("/users",usersRouter);
 app.use("/carts",cartsRouter);
 app.use("/auth",authRouter);
 app.use("/orders",orderRouter);
 app.use("/products",productRouter)
+app.use("/",cors({
+    origin:"http://localhost:5173",
+    credentials:true
+}));
+app.use(cookieParser());
 app.get("/ping",(req,res)=>{
     
     return res.status(200).json({

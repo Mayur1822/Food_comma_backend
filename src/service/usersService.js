@@ -3,7 +3,11 @@ const crypto=require("crypto");
 const {ACCESS_TOKEN_SECRET,ACCESS_TOKEN_EXPIRE,
     REFRESH_TOKEN_SECRET,REFRESH_TOKEN_EXPIRE}=require("../config/serverConfig.js")
 const {findUser,createUser,updateUser}=require("../repository/usersRepository.js")
+
 const {createCart}=require("../repository/cartRepository.js");    
+const badRequestError=require("../utils/badRequestError.js");
+const internalServerError=require("../utils/internalServerError.js");
+
 async function registerUser(userDetails)
         {
             const user=await  findUser({
@@ -12,17 +16,12 @@ async function registerUser(userDetails)
             });
             if(user)
             {
-                throw {reason :"user already registered try with different email and mobileNumber",
-                    statusCode:400
-                }
+                throw new badRequestError(["user already registered try with different email and mobileNumber"])
             }
             const response=await  createUser(userDetails);
             if(!response)
             {
-                throw{
-                    reason:"something went wrong please try again later",
-                    statusCode:500
-                }
+                throw new internalServerError();
             }
             const accessToken=jwt.sign({id:response._id,email:response.email,role:response.role},
                 ACCESS_TOKEN_SECRET,{expiresIn:ACCESS_TOKEN_EXPIRE}

@@ -1,7 +1,8 @@
 const{createProduct:createProductService,
    findProductById:findProductByIdService,
    updateProductById:updateProductByIdService,
-   deleteProductById:deleteProductByIdService
+   deleteProductById:deleteProductByIdService,
+   findAllProduct:findAllProductService
 }=require("../service/productService.js");
 const AppError=require("../utils/AppError.js");
 async function createProduct(req,res){
@@ -128,11 +129,39 @@ try{
      
     }   
 }
-
+async function findAllProduct(req,res){
+   try{
+       const response=await findAllProductService();
+   return res.status(200).json({
+      success:true,
+      message:"all product fetched successfully",
+      data:response,
+      error:{}
+   })
+   }catch(error){
+      console.log(error);
+      if(error instanceof AppError){
+         return res.status(error.statusCode).json({
+            success:false,
+            message:error.message,
+            data:{},
+            error:error
+         })
+      }
+      return res.status(500).json({
+      success:false,
+      message:"internal server error",
+      data:{},
+      error:error
+   })
+    
+   }
+}
 
 module.exports={
 createProduct,
 findProductById,
 updateProductById,
-deleteProductById
+deleteProductById,
+findAllProduct
 }

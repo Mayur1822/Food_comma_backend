@@ -32,7 +32,13 @@ async function loginUser(userDetails)
                                    .digest("hex");
     const updatedUser=await updateUser(user._id,{refreshToken:hashedRefreshToken});
 
-return {accessToken,refreshToken};
+     const userRole=user.role;
+     const userData={
+        userId:user._id,
+        email:user.email,
+
+     }
+return {accessToken,refreshToken,userRole,userData};
 
 
 

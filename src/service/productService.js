@@ -1,6 +1,6 @@
 const {createProduct:createProductRepository,updateProductById:updateProductByIdRepository,
     findProductById:findProductByIdRepository,
-deleteProductById:deleteProductByIdRepository}=require("../repository/productRepository.js");
+deleteProductById:deleteProductByIdRepository,findAllProduct:findAllProductRepository}=require("../repository/productRepository.js");
 const {cloudinaryUploader}=require("../middlewares/cloudinaryUploaderMiddleware.js")
 const resourceNotFoundError =require("../utils/resourceNotFoundError");
 async function createProduct(productDetails,imageFile){
@@ -66,10 +66,18 @@ async function updateProductById(id,productDetails){
     }
     return response;
 }
+async function findAllProduct(){
+    const response=await findAllProductRepository();
+    if(!response){
+        throw resourceNotFoundError('Product');
+    }
+    return response;
 
+}
 module.exports={
     createProduct,
     findProductById,
     deleteProductById,
-    updateProductById    
+    updateProductById,
+    findAllProduct    
 }

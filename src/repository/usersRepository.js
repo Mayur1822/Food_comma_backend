@@ -1,6 +1,7 @@
 const { id } = require("zod/v4/locales");
 const User=require("../schema/usersSchema.js");
-
+const internalServerError = require("../utils/internalServerError.js");
+const badRequestError=require("../utils/badRequestError.js");
 
     async function  findUser(pararameter)
     {
@@ -21,7 +22,13 @@ try{
     return response;                                                                                        
 }catch(error){
 console.log(error);
-
+if(error.name==='ValidationError'){
+    let invalidParams=Object.keys(error.errors).map(params=>{
+     return `${error.errors[params].message},`        
+    })
+    throw new badRequestError(invalidParams);
+}
+throw new internalServerError();
 }
 }
 async function updateUser(id,updateuser)
@@ -33,6 +40,7 @@ async function updateUser(id,updateuser)
     }catch(error)
     {
         console.log(error);
+
         
     }
 

@@ -1,4 +1,5 @@
 const registerUser=require("../service/usersService.js");
+const AppError=require("../utils/AppError.js");
 async function createUser (req,res){
     try{
         const responseObj=await registerUser(req.body);
@@ -27,17 +28,26 @@ async function createUser (req,res){
 
 
     }catch(error){
-       console.log("Error Name ",error.name)
-console.log("Error Message ",error.message);
-        
-        return res.status(error.statusCode||500).json({
+console.log("Error Name : ",error.name);
+    console.log("Error Message : ",error.message);
+    console.log("Error Stack : ",error.stack);
+    console.log("Whole Error",error);
+    if(error instanceof AppError){
+        return res.status(error.statusCode).json({
+            success:false,
+            message:error.message,
+            data:{},
+            error:error
+        })
+    }
+    return res.status(500).json({
         success:false,
-        message : error.reason||"something went wrong try again later",
+        message: "internal server error ",
         data:{},
         error:error
 
+    })    
 
-        })
-    }
+ } 
 }
 module.exports=createUser;

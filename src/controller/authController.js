@@ -20,7 +20,9 @@ async function loginUser(req,res)
     return res.status(200).json({
         success:true,
         message:"user loged in successfully ",
-        data:{},
+        data:{userRole:response.userRole,
+          userData:response.userData
+        },
         error:{}
 
     })

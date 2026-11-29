@@ -83,9 +83,20 @@ async function deleteProductById(id){
     }
 }
 
+async function findAllProduct(){
+    try{
+     const response=await Product.find();
+     return response;
+    }catch(error){
+    console.log(error);
+
+    throw new internalServerError();
+    }
+}
 module.exports={
 createProduct,
 updateProductById,
 findProductById,
-deleteProductById
+deleteProductById,
+findAllProduct
 };
