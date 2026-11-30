@@ -4,8 +4,8 @@ const uploads=require("../config/multerConfig.js");
 const {isloggedin,isAdmin}=require("../validator/authValidator.js");
 const router=express.Router();
 router.post("/",isloggedin,isAdmin,uploads.single('productImage'),createProduct)
-router.get("/:id",findProductById);
-router.put("/:id",updateProductById);
-router.delete("/:id",deleteProductById);
+router.get("/:productId",findProductById);
+router.put("/:productId",isloggedin,isAdmin,uploads.single("productImage"),updateProductById);
+router.delete("/:productId",isloggedin,isAdmin,deleteProductById);
 router.get("/",findAllProduct);
 module.exports=router;

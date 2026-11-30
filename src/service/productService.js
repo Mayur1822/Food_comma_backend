@@ -6,7 +6,7 @@ const resourceNotFoundError =require("../utils/resourceNotFoundError");
 async function createProduct(productDetails,imageFile){
     if(imageFile){
        var result=cloudinaryUploader(imageFile);
-               const response= await createProductRepository({
+               const product= await createProductRepository({
         productName:productDetails.productName,
         description:productDetails.description,
         price:productDetails.price,
@@ -17,10 +17,10 @@ async function createProduct(productDetails,imageFile){
     
 
                 result.then(async(result)=>{
-            const productUpdate=await updateProductByIdRepository(response._id,{productImage:result.secure_url})
+            const productUpdate=await updateProductByIdRepository(product._id,{productImage:result.secure_url})
            return productUpdate;
         })
-        return response;
+        return product;
        
         
 
@@ -28,50 +28,80 @@ async function createProduct(productDetails,imageFile){
         else
         {
 
-            const response= await createProductRepository({
+            const product= await createProductRepository({
         productName:productDetails.productName,
         description:productDetails.description,
         price:productDetails.price,
         productImage:"image is not given"
     
         })
-            return response;
+            return product;
         }
 
         
 
 }
-async function findProductById(id){
-const response=await findProductByIdRepository(id)
-if(!response){
+async function findProductById(productId){
+const product=await findProductByIdRepository(productId)
+if(!product){
     throw new resourceNotFoundError('Product');
 }
-return response;
+return product;
 }
 
-async function deleteProductById(id)
+async function deleteProductById(productId)
 {
-    const response=await deleteProductByIdRepository(id);
-        if(!response){
+    const product=await deleteProductByIdRepository(productId);
+        if(!product){
             throw new resourceNotFoundError('Product');           
             
         }
-        return response;
+        return product;
     
 }
-async function updateProductById(id,productDetails){
-    const response=await updateProductByIdRepository(id,productDetails);
-    if(!response){
+async function updateProductById(productId,productDetails,imageFile){
+    if(imageFile){
+        var result=cloudinaryUploader(imageFile);
+       const product= await updateProductByIdRepository(productId,{  
+        productName:productDetails.productName,
+        description:productDetails.description,
+        price:productDetails.price,
+        
+        productImage:"image is in the processing"
+    
+        })
+          if(!product){
+        throw new resourceNotFoundError('Product');
+    }    
+
+                result.then(async(result)=>{
+            const productUpdate=await updateProductByIdRepository(productId,{productImage:result.secure_url})
+           return productUpdate;
+        })
+        return product; 
+    }
+    else{
+
+        const product= await updateProductByIdRepository(productId,{
+        productName:productDetails.productName,
+        description:productDetails.description,
+        price:productDetails.price,
+        productImage:"image is not given"
+    
+      })
+      if(!product){
         throw new resourceNotFoundError('Product');
     }
-    return response;
+            return product;
+    }
+    
 }
 async function findAllProduct(){
-    const response=await findAllProductRepository();
-    if(!response){
+    const product=await findAllProductRepository();
+    if(!product){
         throw resourceNotFoundError('Product');
     }
-    return response;
+    return product;
 
 }
 module.exports={

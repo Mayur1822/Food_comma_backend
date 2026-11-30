@@ -7,9 +7,9 @@ const mongoose =require("mongoose");
 async function createProduct(productDetails)
 {
     try{
-        const response =await Product.create({...productDetails})
+        const product =await Product.create({...productDetails})
          
-        return response;
+        return product;
     }catch(error){
        console.log(error);
 
@@ -24,14 +24,14 @@ async function createProduct(productDetails)
                       
     }
 }
-async function updateProductById(id,productDetails){
+async function updateProductById(productId,productDetails){
     try{
-        const response=await Product.findByIdAndUpdate(id,{$set:productDetails},{new:true,runValidators:true})
-    return response;
+        const product=await Product.findByIdAndUpdate(productId,{$set:productDetails},{new:true,runValidators:true})
+    return product;
     }catch(error){
         console.log( "Error Name :",error.name,"\nError Message",error.message,"\n Error Stack",error.stack);
         console.log(Object.entries(error))
-        if(!mongoose.isValidObjectId(id))
+        if(!mongoose.isValidObjectId(productId))
         {
           throw new invalidIdError();
         }
@@ -50,15 +50,15 @@ async function updateProductById(id,productDetails){
         throw new internalServerError();
     }
 }
-async function findProductById(id){
+async function findProductById(productId){
 try{
     
-    const response=await Product.findById(id);
+    const product=await Product.findById(productId);
     
-    return response;
+    return product;
 }catch(error){
     console.log(error)
-    if(!mongoose.isValidObjectId(id))
+    if(!mongoose.isValidObjectId(productId))
        {
         throw new invalidIdError();
        }    
@@ -67,16 +67,16 @@ try{
     
 }0
 }
-async function deleteProductById(id){
+async function deleteProductById(productId){
     try{
          
-        const response=await Product.findByIdAndDelete(id);
-        console.log(response);
-        return response;
+        const product=await Product.findByIdAndDelete(productId);
+        console.log(product);
+        return product;
             
     }catch(error){
         console.log(error);
-        if(!mongoose.isValidObjectId(id)){
+        if(!mongoose.isValidObjectId(productId)){
             throw new invalidIdError();
         }
         throw new internalServerError();
@@ -85,8 +85,8 @@ async function deleteProductById(id){
 
 async function findAllProduct(){
     try{
-     const response=await Product.find();
-     return response;
+     const product=await Product.find();
+     return product;
     }catch(error){
     console.log(error);
 

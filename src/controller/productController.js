@@ -1,162 +1,67 @@
+
 const{createProduct:createProductService,
    findProductById:findProductByIdService,
    updateProductById:updateProductByIdService,
    deleteProductById:deleteProductByIdService,
    findAllProduct:findAllProductService
 }=require("../service/productService.js");
-const AppError=require("../utils/AppError.js");
+const{successResponse,errorResponse}=require("../utils/responses.js");
+
 async function createProduct(req,res){
     try{
       
-       const response=await createProductService(req.body,req.file?.buffer);
-        res.status(201).json({
-        success:true,
-        message:"Product created successfully",
-        data:response,
-        error:{}
-       })
-       
+       const product=await createProductService(req.body,req.file?.buffer);
+       return successResponse(res,201,"Product created successfully",product)
             
     }catch(error){
-     console.log(error);
-     if(error instanceof AppError) {
-     return res.status(error.statusCode).json({
-        success:false,
-        message:error.message,
-        data:{},
-        error:error
-     })
-      
-     }
-     return res.status(500).json({
-        success:false,
-        message:"something went wrong try again later",
-        data:{},
-        error:error
-     })
      
+     return errorResponse(res,error)
     }
 }
 async function findProductById(req,res){
    try{
-      console.log(req.params.id);
       
-      const response=await findProductByIdService(req.params.id);
-      return res.status(200).json({
-         success:true,
-         message:"Product found successFully",
-         data:response,
-         error:{}
-      })
-
-
-   }catch(error){
-     console.log(error);
-     if(error instanceof AppError) {
-     return res.status(error.statusCode).json({
-        success:false,
-        message:error.message,
-        data:{},
-        error:error
-     })
-      
-     }
-     return res.status(500).json({
-        success:false,
-        message:"something went wrong try again later",
-        data:{},
-        error:error
-     })
+       const product=await findProductByIdService(req.params.productId);
+       return successResponse(res,200,"Product found successfully",product)
+            
+    }catch(error){
      
+     return errorResponse(res,error)
     }
-}
+   }
 async function  updateProductById(req,res){
    try{
-      const response=await updateProductByIdService(req.params.id,req.body)
-      return res.status(200).json({
-         success:true,
-         message:"Product updated successfully",
-         data:response,
-        error:{}
-      })
-}catch(error){
-     console.log(error);
-     if(error instanceof AppError) {
-     return res.status(error.statusCode).json({
-        success:false,
-        message:error.message,
-        data:{},
-        error:error
-     })
       
-     }
-     return res.status(500).json({
-        success:false,
-        message:"something went wrong try again later",
-        data:{},
-        error:error
-     })
+       const product=await updateProductByIdService(req.params.productId,req.body,req.file?.buffer);
+
+       return successResponse(res,200,"Product updated successfully",product);
+            
+    }catch(error){
      
+     return errorResponse(res,error)
     }
 }
 async function deleteProductById(req,res){
 try{
-     const response=await deleteProductByIdService(req.params.id);
-     return res.status(200).json({
-      success:true,
-      message:"Product deleted successfully",
-      data:response,
-      error:{}
-     }) 
-
-}catch(error){
-     console.log(error);
-     if(error instanceof AppError) {
-     return res.status(error.statusCode).json({
-        success:false,
-        message:error.message,
-        data:{},
-        error:error
-     })
       
-     }
-     return res.status(500).json({
-        success:false,
-        message:"something went wrong try again later",
-        data:{},
-        error:error
-     })
+       const product=await deleteProductByIdService(req.params.productId);
+       return successResponse(res,200,"Product deleted successfully",product)
+            
+    }catch(error){
      
-    }   
-}
-async function findAllProduct(req,res){
-   try{
-       const response=await findAllProductService();
-   return res.status(200).json({
-      success:true,
-      message:"all product fetched successfully",
-      data:response,
-      error:{}
-   })
-   }catch(error){
-      console.log(error);
-      if(error instanceof AppError){
-         return res.status(error.statusCode).json({
-            success:false,
-            message:error.message,
-            data:{},
-            error:error
-         })
-      }
-      return res.status(500).json({
-      success:false,
-      message:"internal server error",
-      data:{},
-      error:error
-   })
-    
+     return errorResponse(res,error)
+    }
    }
-}
+async function findAllProduct(req,res){
+try{
+      
+       const product=await findAllProductService();
+       return successResponse(res,200," all product found successfully",product)
+            
+    }catch(error){
+     
+     return errorResponse(res,error)
+    }}
 
 module.exports={
 createProduct,
