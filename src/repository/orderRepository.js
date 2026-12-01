@@ -21,16 +21,18 @@ async function createOrder(orderDetails){
 }
 async function getOrderByUserId(userId){
     try{
-       const order=await Order.find({user:userId}).populate('items.product');
+       const order=await Order.find({user:userId})
+       console.log(order);
+       
        return order;
     }catch(error){
      console.log(error);
      throw new internalServerError();
     }
 }
-async function getOrderById(orderId){
+async function getOrderById(orderId,userId){
     try{
-       const order=await Order.findById(orderId).populate('items.product');
+       const order=await Order.findOne({_id:orderId,user:userId}).populate('items.product');
        return order;
     }catch(error){
      console.log(error);

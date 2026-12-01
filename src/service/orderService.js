@@ -7,7 +7,9 @@ const resourceNotFoundError=require("../utils/resourceNotFoundError.js");
 const badRequestError = require("../utils/badRequestError.js");
 const internalServerError = require("../utils/internalServerError.js");
 const {clearCartByUser:clearCartByUserRepository}=require("../repository/cartRepository.js")
+const {updateProductById}=require("../repository/productRepository.js")
 async function createOrder(userId,paymentMethod){
+
     const cart=await getCartByUserRepository(userId);
     if(!cart){
       throw new resourceNotFoundError('Cart');
@@ -34,6 +36,18 @@ async function createOrder(userId,paymentMethod){
     if(!order){
         throw new internalServerError();
     }
+    cart.items.forEach(async(cartItem)=>{
+
+       const remaningQuantity=cartItem.product.quantity-cartItem.quantity;
+       if(remaningQuantity<=0){
+       await updateProductById(cartItem.product._id,{quantity:0,inStock:false});
+  
+       }
+       else{
+       
+       await updateProductById(cartItem.product._id,{quantity:remaningQuantity});
+       }
+    })
     await clearCartByUserRepository(userId);
 return order;
 
@@ -47,8 +61,8 @@ async function getAllOrderOfUser(userId){
     return order;
     
 }
-async function getOrder(orderId){
-    const order=await getOrderRepository(orderId);
+async function getOrder(orderId,userId){
+    const order=await getOrderRepository(orderId,userId);
     if(!order){
         throw new resourceNotFoundError('Order');
     }
@@ -61,6 +75,14 @@ async function updateOrderStaus(orderId,status){
         throw new resourceNotFoundError('Order');
 
 9    }
+     if(status==='CANCELED')
+     {
+         order.items.forEach(async(orderItem)=>{
+       const addedQuantity=orderItem.product.quantity+orderItem.quantity;
+       await updateProductById(orderItem.product._id,{quantity:addedQuantity,inStock:true});
+    })
+   
+     }
     return order;
     
 }

@@ -25,7 +25,7 @@ console.log("Error Name : ",error.name);
         success:false,
         message: "internal server error ",
         data:{},
-        error:error
+        
 
     })    
 

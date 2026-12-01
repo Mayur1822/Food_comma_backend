@@ -21,7 +21,7 @@ try{
 }
 async function getOrder(req,res) {
 try{
-    const order=await getOrderService(req.params.orderId)
+    const order=await getOrderService(req.params.orderId,req.user.id)
      return successResponse(res,200,"order fetched successfully",order);
  }catch(error){
     return errorResponse(res,error)
