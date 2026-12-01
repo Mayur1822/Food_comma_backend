@@ -5,22 +5,22 @@ const {ACCESS_TOKEN_EXPIRE,ACCESS_TOKEN_SECRET}=require("../config/serverConfig.
 const {REFRESH_TOKEN_EXPIRE,REFRESH_TOKEN_SECRET}=require("../config/serverConfig.js");
 const crypto =require("crypto");
 const {sendEmail}=require("../utils/sendEmail.js");
-
+const resourceNotFoundError=require("../utils/resourceNotFoundError.js");
+const unauthenticatedError=require("../utils/unauthenticatedError.js");
+const unauthorizedError = require("../utils/unauthorizedError.js");
+const mongoose=require('mongoose');
+const badRequestError=require("../utils/badRequestError.js");
+const internalServerError = require("../utils/internalServerError.js");
 async function loginUser(userDetails)
 {
     const user =await findUser({email:userDetails.email})
     if(!user){
-        throw{
-            reason:"user not register with given email_id  please register first ",
-            statusCode:404
-        } 
+        throw new resourceNotFoundError('User');
+       
     }
     const userIsValid= await bcrypt.compare(userDetails.password,user.password);
     if(!userIsValid){
-        throw{
-            reason:"wron password given please try again with right password",
-            statusCode:401
-        }
+        throw new unauthenticatedError("wron password given please try again with right password")
 
     }
     const accessToken= jwt.sign({email:user.email,id:user._id,role:user.role},ACCESS_TOKEN_SECRET,
@@ -44,13 +44,13 @@ return {accessToken,refreshToken,userRole,userData};
 
 
 }
-async function logoutUser(id){
-    const user =await findUser({_id:id});
+async function logoutUser(userId){
+    if(!userId){
+        throw new internalServerError();
+    }
+    const user =await findUser({_id:userId});
     if(!user){
-        throw{
-            reason:"404 user not found",
-            statusCode:404
-        }
+        throw new resourceNotFoundError('User');
       
     } 
     
@@ -59,17 +59,12 @@ async function logoutUser(id){
 async function forgetPassword(userEmail){
 if(!userEmail)
 {
-    throw{
-        reason:"email must be provided",
-        statusCode:400
-    }
+    throw new badRequestError(["email must be provided"]);
 }
 const user=await findUser({email:userEmail})
 if(!user){
-    throw{
-        reasoon :"email not found register first",
-        statusCode:404
-    }
+     throw new resourceNotFoundError('User');
+      
 }
     const resetPasswordToken=crypto.randomBytes(32).toString("hex");
     const hashedResetPasswordToken=crypto.createHash("sha256")
@@ -98,10 +93,7 @@ async function resetPassword(userDetails){
         resetPasswordTokenExpiry:{$gt:Date.now()}
     });
     if(!user){
-        throw{
-            reason:"reset password token expired or invalid",
-            statusCode:401
-        }
+        throw new unauthenticatedError("reset password token invalid")
          
     } 
     const newPassword= await bcrypt.hash(userDetails.password,10)

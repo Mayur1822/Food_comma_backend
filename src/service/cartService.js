@@ -12,12 +12,12 @@ let index=cart.items.findIndex(item=>{
     })
     return index;    
 }
-async function getCartByUser(id){
-    const response=await getCartByUserRepository(id);
-    if(!response){
+async function getCartByUser(userId){
+    const cart=await getCartByUserRepository(userId);
+    if(!cart){
         throw new resourceNotFoundError('Cart')
     }
-    return response;
+    return cart;
 }
 async function modifyCart(userId,productId,shouldAdd){
     const cart=await getCartByUserRepository(userId);
