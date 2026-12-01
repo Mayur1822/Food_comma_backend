@@ -21,6 +21,9 @@ async function getCartByUser(userId){
 }
 async function modifyCart(userId,productId,shouldAdd){
     const cart=await getCartByUserRepository(userId);
+    if(!cart){
+        throw new resourceNotFoundError('Cart');
+    }
     const product=await findProductByIdRepository(productId);
     if(!product){
       throw new resourceNotFoundError('Product');

@@ -5,7 +5,7 @@ const invalidIdError=require("../utils/invalidIdError.js");
 const internalServerError=require("../utils/internalServerError.js")
 async function createCart(userId){
     try{
-     const response=await Cart.create({user:userId}) 
+     const cart=await Cart.create({user:userId}) 
     }catch(error){
      console.log(error);
      if(error.name==='ValidationError'){
@@ -16,11 +16,11 @@ async function createCart(userId){
      throw new internalServerError();
     }
 }
-async function getCartByUserId(id){
+async function getCartByUserId(userId){
     try{
-         const response=await Cart.findOne({user:id}) ;
-         await response.populate('items.product');
-         return response;
+         const cart=await Cart.findOne({user:userId}) ;
+         await cart.populate('items.product');
+         return cart;
     }catch(error){
       console.log(error)
       if(!mongoose.Schema.Types.ObjectId)
