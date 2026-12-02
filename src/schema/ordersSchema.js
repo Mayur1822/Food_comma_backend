@@ -39,6 +39,6 @@ const ordersSchema=new mongoose.Schema({
         enum:['ONLINE','CASH'],
         default:'CASH'
     }
-},{timeStamps:true});
+},{timestamps:true});
 const Order=mongoose.model('Order',ordersSchema);
 module.exports=Order;
