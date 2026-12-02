@@ -12,8 +12,15 @@ const productSchema=new mongoose.Schema({
         minLength:[5,"description atleast have 5 character"]
     },
     productImage:{
-        type:String
+        type:String,
+        default:null
     },
+    imageStatus:{
+        type:String,
+        enum:['SUCCESSFULL','FAILED','IN_PROCESSING','NOT_GIVEN'],
+        default:'IN_PROCESSING'
+    },
+    
     price:{
         type:Number,
         required:[true,"Price must be provided"]

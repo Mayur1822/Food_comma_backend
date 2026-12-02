@@ -10,7 +10,8 @@ const badRequestError=require("../utils/badRequestError.js");
        return response; 
     }catch(error){
        console.log(error);
-        
+        throw new internalServerError();
+       
        
     }
 

@@ -11,16 +11,26 @@ async function createProduct(productDetails,imageFile){
         description:productDetails.description,
         price:productDetails.price,
         
-        productImage:"image is in the processing"
+        productImage:null
     
         })
     
 
-                result.then(async(result)=>{
-            const productUpdate=await updateProductByIdRepository(product._id,{productImage:result.secure_url})
+      result.then(async(result)=>{
+            const productUpdate=await updateProductByIdRepository(product._id,{productImage:result.secure_url,imageStatus:'SUCCESSFULL'})
            return productUpdate;
+        }).catch(async(error)=>{
+            try{
+                
+              const productUpdate=await updateProductByIdRepository(product._id,{imageStatus:"FAILED"});
+            return productUpdate;
+            }
+            catch(error){
+                console.log("inner catch block error",error);
+            }
+            console.log(error);
         })
-        return product;
+          return product;
        
         
 
@@ -32,7 +42,8 @@ async function createProduct(productDetails,imageFile){
         productName:productDetails.productName,
         description:productDetails.description,
         price:productDetails.price,
-        productImage:"image is not given"
+        productImage:null,
+        imageStatus:"NOT_GIVEN"
     
         })
             return product;
@@ -66,8 +77,7 @@ async function updateProductById(productId,productDetails,imageFile){
         productName:productDetails.productName,
         description:productDetails.description,
         price:productDetails.price,
-        
-        productImage:"image is in the processing"
+        productImage:null
     
         })
           if(!product){
@@ -75,8 +85,18 @@ async function updateProductById(productId,productDetails,imageFile){
     }    
 
                 result.then(async(result)=>{
-            const productUpdate=await updateProductByIdRepository(productId,{productImage:result.secure_url})
+            const productUpdate=await updateProductByIdRepository(productId,{productImage:result.secure_url,imageStatus:'SUCCESSFULL'})
            return productUpdate;
+        }).catch(async(error)=>{
+            try{
+                
+              const productUpdate=await updateProductByIdRepository(product._id,{imageStatus:"FAILED"});
+            return productUpdate;
+            }
+            catch(error){
+                console.log("inner catch block error",error);
+            }
+            console.log(error);
         })
         return product; 
     }
@@ -86,7 +106,8 @@ async function updateProductById(productId,productDetails,imageFile){
         productName:productDetails.productName,
         description:productDetails.description,
         price:productDetails.price,
-        productImage:"image is not given"
+        productImage:null,
+        imageStatus:"NOT_GIVEN"
     
       })
       if(!product){

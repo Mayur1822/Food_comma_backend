@@ -39,6 +39,6 @@ app.all("/*splat",(req,res)=>{
 });
 app.listen(PORT,()=>{
 
-      connectDb();
+    connectDb();
 });
     
