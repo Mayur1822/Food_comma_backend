@@ -38,7 +38,7 @@ try{
 async function cancelOrder(req,res) {
 try{
     const order=await updateOrderStausService(req.params.orderId,'CANCELED')
-     return successResponse(res,200,"order updated successfully",order);
+     return successResponse(res,200,"order cancelled successfully",order);
  }catch(error){
     return errorResponse(res,error)
  }

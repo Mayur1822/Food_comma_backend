@@ -36,18 +36,25 @@ async function createOrder(userId,paymentMethod){
     if(!order){
         throw new internalServerError();
     }
-    cart.items.forEach(async(cartItem)=>{
-
-       const remaningQuantity=cartItem.product.quantity-cartItem.quantity;
+   const productInUpdate= cart.items.map(async(cartItem)=>{
+   try{
+        const remaningQuantity=cartItem.product.quantity-cartItem.quantity;
        if(remaningQuantity<=0){
-       await updateProductById(cartItem.product._id,{quantity:0,inStock:false});
+      return await updateProductById(cartItem.product._id,{quantity:0,inStock:false});
   
        }
        else{
        
-       await updateProductById(cartItem.product._id,{quantity:remaningQuantity});
+   return await updateProductById(cartItem.product._id,{quantity:remaningQuantity});
        }
-    })
+
+   }catch(error){
+    console.log(error);
+    throw new internalServerError();
+   }     
+       })
+       console.log(productInUpdate)
+    await Promise.all(productInUpdate);
     await clearCartByUserRepository(userId);
 return order;
 
@@ -77,11 +84,18 @@ async function updateOrderStaus(orderId,status){
 9    }
      if(status==='CANCELED')
      {
-         order.items.forEach(async(orderItem)=>{
+      const productInUpdate=order.items.map(async(orderItem)=>{
+        try{
+           
        const addedQuantity=orderItem.product.quantity+orderItem.quantity;
-       await updateProductById(orderItem.product._id,{quantity:addedQuantity,inStock:true});
+      return await updateProductById(orderItem.product._id,{quantity:addedQuantity,inStock:true});
+      
+        }catch(error){
+          console.log(error);
+          throw new internalServerError();
+        }
     })
-   
+    await Promise.all(productInUpdate);
      }
     return order;
     
