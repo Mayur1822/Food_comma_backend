@@ -6,7 +6,7 @@ const AppError=require("../utils/AppError.js")
 const {findProductById:findProductByIdRepository}=require("../repository/productRepository.js")
        
 function findItemsInCart(cart,productId){
- 
+  
 let index=cart.items.findIndex(item=>{
     return item.product._id ==productId   
     })

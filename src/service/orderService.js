@@ -19,6 +19,11 @@ async function createOrder(userId,paymentMethod){
         throw new  badRequestError(["add product to cart to place order"]);
 
     }
+    cart.items.forEach(cartItem=>{
+        if(cartItem.product.quantity<cartItem.quantity){
+            throw new badRequestError(["product is out of stock"]);
+        }
+    })
     const orderObject={};
     orderObject.user=cart.user;
     orderObject.items=cart.items.map(cartItem=>{

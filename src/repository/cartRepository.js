@@ -36,7 +36,7 @@ async function getCartByUserId(userId){
         throw new invalidIdError();
 
       }
-      throw new internalServerError();
+      
     }
 }
  async function clearCartByUser(userId){
