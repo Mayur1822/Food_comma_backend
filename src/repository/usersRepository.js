@@ -10,6 +10,7 @@ const badRequestError=require("../utils/badRequestError.js");
        return response; 
     }catch(error){
        console.log(error);
+       
         throw new internalServerError();
        
        
@@ -41,8 +42,14 @@ async function updateUser(id,updateuser)
     }catch(error)
     {
         console.log(error);
+        if(error.name==='ValidationError'){
+    let invalidParams=Object.keys(error.errors).map(params=>{
+     return `${error.errors[params].message},`        
+    })
+    throw new badRequestError(invalidParams);
+}
+throw new internalServerError();
 
-        
     }
 
 }
