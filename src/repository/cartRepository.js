@@ -3,6 +3,7 @@ const Cart=require("../schema/cartsSchema");
 const badRequestError=require("../utils/badRequestError.js");
 const invalidIdError=require("../utils/invalidIdError.js");
 const internalServerError=require("../utils/internalServerError.js")
+const resourceNotFoundError=require("../utils/resourceNotFoundError.js");
 async function createCart(userId){
     try{
      const cart=await Cart.create({user:userId}) 
@@ -18,7 +19,14 @@ async function createCart(userId){
 }
 async function getCartByUserId(userId){
     try{
+          if(!mongoose.isValidObjectId(userId)){
+            throw new internalServerError();
+         
+          }
          const cart=await Cart.findOne({user:userId}) ;
+         if(!cart){
+           throw new resourceNotFoundError('Cart');
+         }
          await cart.populate('items.product');
          return cart;
     }catch(error){
@@ -43,6 +51,13 @@ async function getCartByUserId(userId){
             return cart;
              }catch(error){
                console.log(error);
+               if(error.statusCode===404)
+               {
+                 throw new resourceNotFoundError("Cart");  
+                
+               }
+               throw new internalServerError();
+          
              }
         }
        
