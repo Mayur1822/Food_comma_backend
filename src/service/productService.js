@@ -101,15 +101,9 @@ async function updateProductById(productId,productDetails,imageFile){
         return product; 
     }
     else{
-
-        const product= await updateProductByIdRepository(productId,{
-        productName:productDetails.productName,
-        description:productDetails.description,
-        price:productDetails.price,
-        productImage:null,
-        imageStatus:"NOT_GIVEN"
-    
-      })
+        
+         
+        const product= await updateProductByIdRepository(productId,productDetails)
       if(!product){
         throw new resourceNotFoundError('Product');
     }
