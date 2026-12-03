@@ -4,6 +4,7 @@ const{REFRESH_TOKEN_EXPIRE,REFRESH_TOKEN_SECRET}=require("../config/serverConfig
 const{ACCESS_TOKEN_EXPIRE,ACCESS_TOKEN_SECRET}=require("../config/serverConfig.js")
 const{findUser,updateUser}=require("../repository/usersRepository.js")
 const unauthenticatedError=require("../utils/unauthenticatedError.js")
+const resourceNotFoundError=require("../utils/resourceNotFoundError.js");
 async function reGenratorTokens(oldRefreshToken) {
 const token=jwt.verify(oldRefreshToken,REFRESH_TOKEN_SECRET)
 
@@ -13,7 +14,9 @@ const oldHashedRefreshToken=crypto.createHash("sha256")
                                .digest("hex");
 
 const user =await findUser({_id:token.id});
-
+if(!user){
+    throw new resourceNotFoundError('User');
+}
 
 if(oldHashedRefreshToken!==user.refreshToken)
 {
