@@ -34,10 +34,16 @@ const ordersSchema=new mongoose.Schema({
      type:String,
      minlength:[10,"Adress should be atleast 10 character long"]
     },
-    paymentMethod:{
+    razorpayOrderId:{
+        type :String
+    },
+    razorpayPaymentId:{
+   type:String
+    },
+    razorPayOrderStatus:{
         type:String,
-        enum:['ONLINE','CASH'],
-        default:'CASH'
+        enum:["CREATED,ATTEMPTED","PAID"],
+        default:"CREATED"
     }
 },{timestamps:true});
 const Order=mongoose.model('Order',ordersSchema);
