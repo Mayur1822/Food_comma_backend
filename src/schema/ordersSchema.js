@@ -34,17 +34,33 @@ const ordersSchema=new mongoose.Schema({
      type:String,
      minlength:[10,"Adress should be atleast 10 character long"]
     },
-    razorpayOrderId:{
-        type :String
+    referenceId:{
+        type :String,
+     default:null
     },
     razorpayPaymentId:{
-   type:String
+   type:String,
+     default:null
     },
-    razorPayOrderStatus:{
+    razorpayPamentLinkId:{
+     type:String,
+     default:null
+    },
+    razorpayPaymentStatus:{
+     type:String,
+     enum:["CREATED","AUTHORIZED",'CAPTURED','FAILED','REFUNDED'],
+     default:'CREATED'
+    },
+    razorpayRefundId:{
+     type:String,
+     default:null
+    },
+    razorpayRefundStatus:{
         type:String,
-        enum:["CREATED,ATTEMPTED","PAID"],
-        default:"CREATED"
-    }
+        enum:[null,'PENDING','PROCESSED','FAILED'],
+        default:null
+    },
+    
 },{timestamps:true});
 const Order=mongoose.model('Order',ordersSchema);
 module.exports=Order;
