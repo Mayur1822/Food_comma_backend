@@ -34,6 +34,12 @@ const ordersSchema=new mongoose.Schema({
      type:String,
      minlength:[10,"Adress should be atleast 10 character long"]
     },
+    paymentMethod:{
+     type:String,
+     enum:['ONLINE','CASH'],
+     default:'ONLINE'
+     
+    },
     referenceId:{
         type :String,
      default:null
@@ -42,13 +48,13 @@ const ordersSchema=new mongoose.Schema({
    type:String,
      default:null
     },
-    razorpayPamentLinkId:{
+    razorpayPaymentLinkId:{
      type:String,
      default:null
     },
     razorpayPaymentStatus:{
      type:String,
-     enum:["CREATED","AUTHORIZED",'CAPTURED','FAILED','REFUNDED'],
+     enum:[null,"CREATED","AUTHORIZED",'CAPTURED','FAILED','REFUNDED'],
      default:'CREATED'
     },
     razorpayRefundId:{

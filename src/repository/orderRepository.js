@@ -49,4 +49,15 @@ try{
     
 }   
 }
-module.exports={createOrder,getOrderByUserId,getOrderById,updateOrderStaus};
+async function updateOrder(filter,update){
+    try{
+        const order=await Order.findOneAndUpdate({...filter},{...update},{new:true});
+        return order;
+
+    }catch(error){
+        console.log(error);
+         throw new internalServerError();    
+    }
+
+}
+module.exports={createOrder,getOrderByUserId,getOrderById,updateOrderStaus,updateOrder};

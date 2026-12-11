@@ -1,6 +1,8 @@
 const {createOrder:createOrderRepository,getOrderByUserId:getAllOrderOfUserRepository,
-getOrderById:getOrderRepository,updateOrderStaus:updateOrderStausRepository
+getOrderById:getOrderRepository,updateOrderStaus:updateOrderStausRepository,
+updateOrder:updateOrderRepository
 }=require("../repository/orderRepository.js");
+const crypto=require("crypto");
 const {getCartByUserId:getCartByUserRepository}=require("../repository/cartRepository.js");
 const {findUser}=require("../repository/usersRepository.js");
 const resourceNotFoundError=require("../utils/resourceNotFoundError.js");
@@ -8,6 +10,8 @@ const badRequestError = require("../utils/badRequestError.js");
 const internalServerError = require("../utils/internalServerError.js");
 const {clearCartByUser:clearCartByUserRepository}=require("../repository/cartRepository.js")
 const {updateProductById}=require("../repository/productRepository.js")
+const razorpay=require("../config/razorpayConfig.js");
+const {RAZOR_WEBHOOK_SECRET}=require("../config/serverConfig.js")
 async function createOrder(userId,paymentMethod){
 
     const cart=await getCartByUserRepository(userId);
@@ -36,34 +40,64 @@ async function createOrder(userId,paymentMethod){
     });
     orderObject.status="ORDERED";
     orderObject.address=user.address;
+    orderObject.referenceId="25";
     orderObject.paymentMethod=paymentMethod;
+    if(paymentMethod==='ONLINE'){
+        const paymentLink=  await razorpay.paymentLink.create({
+        amount:orderObject.totalPrice*100,
+        currency:'INR',
+        description:"for pizza order payment",
+        reference_id:orderObject.referenceId,
+        customer:{
+            name:user.firstName+" "+user.lastName,
+            email:user.email,
+            contact:user.mobileNumber
+        },
+        notify:{
+            email:true,
+            sms:true
+        }
+    })
+    
     const order= await createOrderRepository(orderObject);
     if(!order){
         throw new internalServerError();
     }
-   const productInUpdate= cart.items.map(async(cartItem)=>{
-   try{
-        const remaningQuantity=cartItem.product.quantity-cartItem.quantity;
-       if(remaningQuantity<=0){
-      return await updateProductById(cartItem.product._id,{quantity:0,inStock:false});
-  
-       }
-       else{
-       
-   return await updateProductById(cartItem.product._id,{quantity:remaningQuantity});
-       }
-
-   }catch(error){
-    console.log(error);
-    throw new internalServerError();
-   }     
-       })
-       console.log(productInUpdate)
-    await Promise.all(productInUpdate);
+    order.razorpayPaymentLinkId=paymentLink.id
+   await order.save();
+   await clearCartByUserRepository(userId);
+    return order;
+    }
+    else{
+        orderObject.referenceId=null;
+        orderObject.razorpayPaymentStatus=null;
+     const order= await createOrderRepository(orderObject);
+    if(!order){
+        throw new internalServerError();
+    }   
     await clearCartByUserRepository(userId);
-return order;
+    return order;
+    }
+    //    const productInUpdate= cart.items.map(async(cartItem)=>{
+//    try{
+//         const remaningQuantity=cartItem.product.quantity-cartItem.quantity;
+//        if(remaningQuantity<=0){
+//       return await updateProductById(cartItem.product._id,{quantity:0,inStock:false});
+  
+//        }
+//        else{
+       
+//    return await updateProductById(cartItem.product._id,{quantity:remaningQuantity});
+//        }
 
-
+//    }catch(error){
+//     console.log(error);
+//     throw new internalServerError();
+//    }     
+//        })
+//        console.log(productInUpdate)
+         //     await Promise.all(productInUpdate);
+    
 }
 async function getAllOrderOfUser(userId){
     const order=await getAllOrderOfUserRepository(userId);
@@ -106,5 +140,28 @@ async function updateOrderStaus(orderId,status){
     
 }
 
+async function verifyPayment(webhookBody,webhookSignature){
+const expectedSignature=crypto.createHmac('sha256',RAZOR_WEBHOOK_SECRET)
+                         .update(webhookBody)
+                         .digest("hex");
+// console.log("Expected Signature ",expectedSignature);
+// console.log("Webhook Signature ",webhookSignature);
+                         
+                         
+if(expectedSignature===webhookSignature){
+    const webhook=JSON.parse(webhookBody.toString("utf-8"));
+   const order= await updateOrderRepository({referenceId:webhook.payload.payment_link.entity.reference_id},
+    {
+        razorpayPaymentId:webhook.payload.payment.entity.id,
+        razorpayPaymentStatus:"CAPTURED"
+    }
+   )  
+   return order  
+}
+else{
+    throw new badRequestError(['signature is invalid']);
+}
+                               
+}
 
-module.exports={createOrder,getAllOrderOfUser,getOrder,updateOrderStaus};
+module.exports={createOrder,getAllOrderOfUser,getOrder,updateOrderStaus,verifyPayment};

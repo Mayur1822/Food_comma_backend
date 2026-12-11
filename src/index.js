@@ -1,5 +1,7 @@
 const express=require("express");
 const cors =require("cors");
+const {verifyPayment}=require("./controller/orderController.js")
+const path=require("path")
 const cookieParser=require("cookie-parser")
 const morgan =require("morgan");
 const productRouter=require("./routes/productRoute.js")
@@ -16,9 +18,11 @@ app.use("/",cors({
     credentials:true
 }));
 app.use(cookieParser());
+app.post("/orders/verifypayment",express.raw({type:"application/json"}),verifyPayment);
 app.use(express.json());
 app.use(express.text());
 app.use(express.urlencoded({extended:true}));
+app.use(express.static(path.join(__dirname)));
 app.use("/users",usersRouter);
 app.use("/carts",cartsRouter);
 app.use("/auth",authRouter);

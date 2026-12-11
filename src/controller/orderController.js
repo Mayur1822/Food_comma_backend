@@ -1,10 +1,11 @@
 const {createOrder:createOrderService,getAllOrderOfUser:getAllOrderOfUserService,
-    getOrder:getOrderService,updateOrderStaus:updateOrderStausService
+    getOrder:getOrderService,updateOrderStaus:updateOrderStausService,
+    verifyPayment:verifyPaymentService
 }=require("../service/orderService.js");
 const{successResponse,errorResponse}=require("../utils/responses.js");
 async function createOrder(req,res){
  try{
-    const order=await createOrderService(req.user.id,req.body.paymentMethod)
+    const order=await createOrderService(req.user.id,req.body.paymentMethod);
      return successResponse(res,201,"order placed successfully",order);
  }catch(error){
     return errorResponse(res,error)
@@ -44,4 +45,14 @@ try{
  }
    
 }
-module.exports={createOrder,getAllOrderOfUser,getOrder,updateOrderStaus,cancelOrder};
+async function verifyPayment(req,res){
+    try{
+        
+        const order=await verifyPaymentService(req.body,req.headers['x-razorpay-signature']);
+        return successResponse(res,200,"payment verified successfully",order);
+    }
+    catch(error){
+        errorResponse(res,error);
+    }
+}
+module.exports={createOrder,getAllOrderOfUser,getOrder,updateOrderStaus,cancelOrder,verifyPayment};
