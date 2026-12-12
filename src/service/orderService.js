@@ -40,7 +40,7 @@ async function createOrder(userId,paymentMethod){
     });
     orderObject.status="ORDERED";
     orderObject.address=user.address;
-    orderObject.referenceId="31";
+    orderObject.referenceId=Date.now().toString();
     orderObject.paymentMethod=paymentMethod;
     if(paymentMethod==='ONLINE'){
         const paymentLink=  await razorpay.paymentLink.create({
@@ -144,8 +144,10 @@ async function verifyPayment(webhookBody,webhookSignature){
 const expectedSignature=crypto.createHmac('sha256',RAZOR_WEBHOOK_SECRET)
                          .update(webhookBody)
                          .digest("hex");
-// console.log("Expected Signature ",expectedSignature);
-// console.log("Webhook Signature ",webhookSignature);
+  console.log("Webhook Body",webhookBody);
+                         
+ console.log("Expected Signature ",expectedSignature);
+ console.log("Webhook Signature ",webhookSignature);
                          
                          
 if(expectedSignature===webhookSignature){
