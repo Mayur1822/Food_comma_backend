@@ -48,7 +48,7 @@ try{
 async function verifyPayment(req,res){
     try{
         
-        const order=await verifyPaymentService(req.body,req.headers['x-razorpay-signature']);
+        const order=await verifyPaymentService(req.body,req.headers['X-Razorpay-Signature']);
         return successResponse(res,200,"payment verified successfully",order);
     }
     catch(error){

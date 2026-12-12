@@ -18,7 +18,7 @@ app.use("/",cors({
     credentials:true
 }));
 app.use(cookieParser());
-app.post("/orders/verifypayment",express.raw({type:"application/json"}),verifyPayment);
+app.post("/orders/verifypayments",express.raw({type:"application/json"}),verifyPayment);
 app.use(express.json());
 app.use(express.text());
 app.use(express.urlencoded({extended:true}));
