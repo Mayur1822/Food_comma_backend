@@ -1,7 +1,7 @@
 const {createOrder:createOrderRepository,getOrderByUserId:getAllOrderOfUserRepository,
 getOrderById:getOrderRepository,updateOrderStaus:updateOrderStausRepository,
 updateOrder:updateOrderRepository
-}=require("../repository/orderRepository.js");
+,findOrderUsingReferenceId}=require("../repository/orderRepository.js");
 const crypto=require("crypto");
 const {getCartByUserId:getCartByUserRepository}=require("../repository/cartRepository.js");
 const {findUser}=require("../repository/usersRepository.js");
@@ -12,6 +12,7 @@ const {clearCartByUser:clearCartByUserRepository}=require("../repository/cartRep
 const {updateProductById}=require("../repository/productRepository.js")
 const razorpay=require("../config/razorpayConfig.js");
 const {RAZOR_WEBHOOK_SECRET}=require("../config/serverConfig.js")
+const{sendEmail}=require("../utils/sendEmail.js")
 async function createOrder(userId,paymentMethod){
 
     const cart=await getCartByUserRepository(userId);
@@ -140,7 +141,7 @@ async function updateOrderStaus(orderId,status){
     
 }
 
-async function verifyPayment(webhookBody,webhookSignature){
+async function verifyPayment(webhookBody,webhookSignature,eventId){
 const expectedSignature=crypto.createHmac('sha256',RAZOR_WEBHOOK_SECRET)
                          .update(webhookBody)
                          .digest("hex");
@@ -148,17 +149,37 @@ const expectedSignature=crypto.createHmac('sha256',RAZOR_WEBHOOK_SECRET)
                          
  console.log("Expected Signature ",expectedSignature);
  console.log("Webhook Signature ",webhookSignature);
+ console.log("Event Id ",eventId);
+ 
                          
                          
 if(expectedSignature===webhookSignature){
+
     const webhook=JSON.parse(webhookBody.toString("utf-8"));
-   const order= await updateOrderRepository({referenceId:webhook.payload.payment_link.entity.reference_id},
+    const event=await findOrderUsingReferenceId(webhook.payload.payment_link.entity.reference_id)
+    if(event.razorpayEventId!==eventId || event.razorPayEventStatus!=='PROCESSED')
+        {  
+    const order= await updateOrderRepository({referenceId:webhook.payload.payment_link.entity.reference_id},
     {
         razorpayPaymentId:webhook.payload.payment.entity.id,
-        razorpayPaymentStatus:"CAPTURED"
+        razorpayPaymentStatus:"CAPTURED",        
+        razorpayEventType:webhook.event,
+        razorpayEventId:eventId,
+        razorPayEventStatus:'PROCESSED'
     }
-   )  
-   return order  
+   ) 
+   await sendEmail(webhook.payload.payment_link.entity.customer.email,
+    "Payment Paid",
+    "your payment has been successfully paid"
+) 
+   return order;
+
+}
+else{
+    console.log(webhook.event);
+    
+    return;
+}  
 }
 else{
     throw new badRequestError(['signature is invalid']);

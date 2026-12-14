@@ -60,4 +60,14 @@ async function updateOrder(filter,update){
     }
 
 }
-module.exports={createOrder,getOrderByUserId,getOrderById,updateOrderStaus,updateOrder};
+async function findOrderUsingReferenceId(referenceId){
+    try{
+        const order=await Order.findOne({referenceId:referenceId});
+        return order;
+    }catch(error){
+        console.log(error);
+       throw new internalServerError(); 
+    }
+}
+
+module.exports={createOrder,getOrderByUserId,getOrderById,updateOrderStaus,updateOrder,findOrderUsingReferenceId};

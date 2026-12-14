@@ -66,6 +66,21 @@ const ordersSchema=new mongoose.Schema({
         enum:[null,'PENDING','PROCESSED','FAILED'],
         default:null
     },
+    razorpayEventId:{
+        type:String,
+        default :null
+    },
+    razorpayEventType:{
+        type:String,
+        default:null
+
+    },
+    razorPayEventStatus:{
+      type:String,
+      enum:['PENDING','FAILED','PROCESSED'] ,
+      default:'PENDING' 
+    }
+
     
 },{timestamps:true});
 const Order=mongoose.model('Order',ordersSchema);
