@@ -64,6 +64,7 @@ async function createOrder(userId,paymentMethod){
     if(!order){
         throw new internalServerError();
     }
+
     order.razorpayPaymentLinkId=paymentLink.id
    await order.save();
    await clearCartByUserRepository(userId);
@@ -75,30 +76,32 @@ async function createOrder(userId,paymentMethod){
      const order= await createOrderRepository(orderObject);
     if(!order){
         throw new internalServerError();
-    }   
+    }
+       const productInUpdate= cart.items.map(async(cartItem)=>{
+   try{
+        const remaningQuantity=cartItem.product.quantity-cartItem.quantity;
+       if(remaningQuantity<=0){
+      return await updateProductById(cartItem.product._id,{quantity:0,inStock:false});
+  
+       }
+       else{
+       
+   return await updateProductById(cartItem.product._id,{quantity:remaningQuantity});
+       }
+
+   }catch(error){
+    console.log(error);
+    throw new internalServerError();
+   }     
+       })
+       console.log(productInUpdate)
+             await Promise.all(productInUpdate);
+    
+
     await clearCartByUserRepository(userId);
     return order;
     }
-    //    const productInUpdate= cart.items.map(async(cartItem)=>{
-//    try{
-//         const remaningQuantity=cartItem.product.quantity-cartItem.quantity;
-//        if(remaningQuantity<=0){
-//       return await updateProductById(cartItem.product._id,{quantity:0,inStock:false});
-  
-//        }
-//        else{
        
-//    return await updateProductById(cartItem.product._id,{quantity:remaningQuantity});
-//        }
-
-//    }catch(error){
-//     console.log(error);
-//     throw new internalServerError();
-//    }     
-//        })
-//        console.log(productInUpdate)
-         //     await Promise.all(productInUpdate);
-    
 }
 async function getAllOrderOfUser(userId){
     const order=await getAllOrderOfUserRepository(userId);
@@ -166,8 +169,28 @@ if(expectedSignature===webhookSignature){
         razorpayEventType:webhook.event,
         razorpayEventId:eventId,
         razorPayEventStatus:'PROCESSED'
-    }
-   ) 
+    });
+          const productInUpdate= order.items.map(async(orderItem)=>{
+   try{
+        const remaningQuantity=orderItem.product.quantity-orderItem.quantity;
+       if(remaningQuantity<=0){
+      return await updateProductById(orderItem.product._id,{quantity:0,inStock:false});
+  
+       }
+       else{
+       
+   return await updateProductById(orderItem.product._id,{quantity:remaningQuantity});
+       }
+
+   }catch(error){
+    console.log(error);
+    throw new internalServerError();
+   }     
+       })
+       console.log(productInUpdate)
+             await Promise.all(productInUpdate);
+ 
+
    await sendEmail(webhook.payload.payment_link.entity.customer.email,
     "Payment Paid",
     "your payment has been successfully paid"

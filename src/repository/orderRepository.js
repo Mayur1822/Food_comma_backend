@@ -51,7 +51,7 @@ try{
 }
 async function updateOrder(filter,update){
     try{
-        const order=await Order.findOneAndUpdate({...filter},{...update},{new:true});
+        const order=await Order.findOneAndUpdate({...filter},{...update},{new:true}).populate("items.product");
         return order;
 
     }catch(error){
