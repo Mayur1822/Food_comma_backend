@@ -22,7 +22,6 @@ async function createOrder(orderDetails){
 async function getOrderByUserId(userId){
     try{
        const order=await Order.find({user:userId})
-       console.log(order);
        
        return order;
     }catch(error){

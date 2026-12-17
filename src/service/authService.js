@@ -77,9 +77,8 @@ if(!user){
   });
   await sendEmail(user.email,
     "passwordToken",
-    `your reset password token is ${resetPasswordToken}`
+    `<p>your reset password token is ${resetPasswordToken}</p>`
   )
-  console.log(resetPasswordToken);
         
   
  

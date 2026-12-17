@@ -54,7 +54,7 @@ const ordersSchema=new mongoose.Schema({
     },
     razorpayPaymentStatus:{
      type:String,
-     enum:[null,"CREATED","AUTHORIZED",'CAPTURED','FAILED','REFUNDED'],
+     enum:[null,"CREATED","AUTHORIZED",'CAPTURED','FAILED','REFUNDED','IN_REFUND'],
      default:'CREATED'
     },
     razorpayRefundId:{
@@ -63,7 +63,7 @@ const ordersSchema=new mongoose.Schema({
     },
     razorpayRefundStatus:{
         type:String,
-        enum:[null,'PENDING','PROCESSED','FAILED'],
+        enum:[null,'CREATED','PROCESSED','FAILED','IN_PROCESSING'],
         default:null
     },
     razorpayEventId:{

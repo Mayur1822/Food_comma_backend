@@ -3,6 +3,8 @@ getOrderById:getOrderRepository,updateOrderStaus:updateOrderStausRepository,
 updateOrder:updateOrderRepository
 ,findOrderUsingReferenceId}=require("../repository/orderRepository.js");
 const crypto=require("crypto");
+const axios=require("axios");
+const {RAZOR_API_KEY,RAZOR_API_SECRET}=require("../config/serverConfig.js");
 const {getCartByUserId:getCartByUserRepository}=require("../repository/cartRepository.js");
 const {findUser}=require("../repository/usersRepository.js");
 const resourceNotFoundError=require("../utils/resourceNotFoundError.js");
@@ -13,6 +15,7 @@ const {updateProductById}=require("../repository/productRepository.js")
 const razorpay=require("../config/razorpayConfig.js");
 const {RAZOR_WEBHOOK_SECRET}=require("../config/serverConfig.js")
 const{sendEmail}=require("../utils/sendEmail.js")
+const {findUser:findUserRepository}=require("../repository/usersRepository.js")
 async function createOrder(userId,paymentMethod){
 
     const cart=await getCartByUserRepository(userId);
@@ -123,36 +126,14 @@ async function updateOrderStaus(orderId,status){
     const order=await updateOrderStausRepository(orderId,status);
     if(!order){
         throw new resourceNotFoundError('Order');
-
-9    }
-     if(status==='CANCELED')
-     {
-      const productInUpdate=order.items.map(async(orderItem)=>{
-        try{
-           
-       const addedQuantity=orderItem.product.quantity+orderItem.quantity;
-      return await updateProductById(orderItem.product._id,{quantity:addedQuantity,inStock:true});
-      
-        }catch(error){
-          console.log(error);
-          throw new internalServerError();
-        }
-    })
-    await Promise.all(productInUpdate);
-     }
-    return order;
-    
+    }
+     return order;
 }
 
 async function verifyPayment(webhookBody,webhookSignature,eventId){
 const expectedSignature=crypto.createHmac('sha256',RAZOR_WEBHOOK_SECRET)
                          .update(webhookBody)
                          .digest("hex");
-  console.log("Webhook Body",webhookBody);
-                         
- console.log("Expected Signature ",expectedSignature);
- console.log("Webhook Signature ",webhookSignature);
- console.log("Event Id ",eventId);
  
                          
                          
@@ -193,7 +174,7 @@ if(expectedSignature===webhookSignature){
 
    await sendEmail(webhook.payload.payment_link.entity.customer.email,
     "Payment Paid",
-    "your payment has been successfully paid"
+    "<p>your payment has been successfully paid</p>"
 ) 
    return order;
 
@@ -209,5 +190,36 @@ else{
 }
                                
 }
+async function cancelOrder(orderId,userId){
+    const order=await getOrderRepository(orderId,userId)
+    if(!order){
+        throw resourceNotFoundError('Order')
+    }
+if(order.paymentMethod==='ONLINE'&& order.razorpayPaymentStatus==='CAPTURED'){
+     
+    const user =await findUserRepository({_id:userId})
+    await sendEmail(user.email,
+        "Refund Info",
+        "<p>Refund will be processed in upcoming 5 to 7 bussiness days</p>"
+    );
+}
+  order.status='CANCELED'
+  await order.save(); 
 
-module.exports={createOrder,getAllOrderOfUser,getOrder,updateOrderStaus,verifyPayment};
+
+const productInUpdate=order.items.map(async(orderItem)=>{
+        try{
+           
+       const addedQuantity=orderItem.product.quantity+orderItem.quantity;
+      return await updateProductById(orderItem.product._id,{quantity:addedQuantity,inStock:true});
+      
+        }catch(error){
+          console.log(error);
+          throw new internalServerError();
+        }
+    })
+    await Promise.all(productInUpdate);
+    return order;
+     }
+
+module.exports={createOrder,getAllOrderOfUser,getOrder,updateOrderStaus,verifyPayment,cancelOrder};

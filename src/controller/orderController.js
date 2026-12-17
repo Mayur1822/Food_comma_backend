@@ -1,6 +1,7 @@
 const {createOrder:createOrderService,getAllOrderOfUser:getAllOrderOfUserService,
     getOrder:getOrderService,updateOrderStaus:updateOrderStausService,
-    verifyPayment:verifyPaymentService
+    verifyPayment:verifyPaymentService,
+    cancelOrder:cancelOrderService
 }=require("../service/orderService.js");
 const{successResponse,errorResponse}=require("../utils/responses.js");
 async function createOrder(req,res){
@@ -38,7 +39,7 @@ try{
 }
 async function cancelOrder(req,res) {
 try{
-    const order=await updateOrderStausService(req.params.orderId,'CANCELED')
+    const order=await cancelOrderService(req.params.orderId,req.user.id)
      return successResponse(res,200,"order cancelled successfully",order);
  }catch(error){
     return errorResponse(res,error)
