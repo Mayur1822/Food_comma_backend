@@ -25,7 +25,7 @@ The Typical flow of this Node js API is
 - `src/schema/`:Define Mongodb Schema
 - `src/utils/`: Defines All Custom error classes (like AppError bad Request,resourceNotFound etc ), Defines Centralized Response ,Defines Email sending functionality through Https via Brevo  
 - `src/config/`: Configures Object like Cloudinary, RazorPay,Multer etc 
-- `src/validators/`:Implement auth validators like isloggedin middleware, isAdmin  middleware  
+- `src/validator/`:Implement auth validators like isloggedin middleware, isAdmin  middleware  
 ## Key Engineering Highlights
 - **Reusable Error Classess & Consistent API Responses**:Used custom error classes like(App Error,badRequest Error) for throwing error instead of throwing random Errors And sending Consistent API Responses By Defining Success response ,Error Response in responses.js in utils folder and reusing that responses acrosss all the file
 - **Transactional Email Delivery Over Https**:Switched from Nodemailer SMTP to Brevo`s Https using Node's built in fetch() to work reliably with render's free tier network constrains

@@ -27,7 +27,17 @@ app.use("/users",usersRouter);
 app.use("/carts",cartsRouter);
 app.use("/auth",authRouter);
 app.use("/orders",orderRouter);
-app.use("/products",productRouter)
+app.use("/products",productRouter);
+app.get("/",(req,res)=>{
+    return res.status(200).json({
+    success:true,
+    message:"Welcome to Food Comma Backend API",
+    healthCheck:"/ping",
+    documentation:"https://github.com/Mayur1822/Food_comma_backend"
+    
+           
+    })
+})
 app.get("/ping",(req,res)=>{
     
     return res.status(200).json({
