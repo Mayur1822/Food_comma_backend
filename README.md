@@ -1,42 +1,54 @@
 # Food Comma Backend API
- A Node js & Express js REST API for ecommerce/food-comma featuring JWT REFRESH Token Rotation,RazorPay Payment Integration & webhook verification,Cloudinary Media uploads,
- transactional Email through Https via Brevo
+ - A Node.js & Express.js REST API for ecommerce/food-comma featuring JWT Refresh Token Rotation,RazorPay Payment Integration & Webhook Verification,Cloudinary Media uploads,
+ Transactional Email through HTTPS via Brevo
 
- **LIVE URL BASE API** [`https://food-comma-backend.onrender.com`](https://food-comma-backend.onrender.com)
+ - **LIVE URL BASE API** [`https://food-comma-backend.onrender.com`](https://food-comma-backend.onrender.com)
  *(Note:Live API is hosted on render free instance so it will take 30 -50 sec to spin up for first request after inactivity )*
 ## Tech Stack
-- **RunTime & FrameWork**:Node js,Express js
-- **DataBase & ODM**:Mongodb,Mongoose 
-- **Payment**:Razorpay Payment Integration & webhook verification
+- **RunTime & FrameWork**:Node.js,Express.js
+- **DataBase & ODM**:MongoDB,Mongoose 
+- **Payment**:Razorpay Payment Integration & Webhook Verification
 - **Media Uploads**:Cloudinary+Multer
-- **Email & Delivery**:transactional Email through Https via Brevo
-- **Auth & Validation**:JWT(Access+Refresh Token),custom validation
+- **Email & Delivery**:transactional Email through HTTPS via Brevo
+- **Auth & Validation**:JWT(Access+Refresh Token),custom validation through isloggedin and isAdmin Middlewares
 
 ## Architecture
-This Node js API follows layered Architecture to seperetly handle Request/Response, bussiness logic ,database operation
+This Node js API follows layered Architecture to separately handle Request/Response, business logic ,database operations
 
-The Typical flow of this Node js API is
+The Typical flow of this Node js API is 
 
 `Routes->Controller->Service->Repository->Database`
+ 
+ ### The Reason Behind Choosing Layered Architecture:
+- Instead of writing everything in controller. I write business logic in Service layer and Database operations in Repository layer so controller remains light and it only  handles HTTP Request & Response. 
+
+- The Layered Architecture makes it easy to find bug or error and fix it and it makes it easy to manage and update code
+
+### Folder Structure
 - `src/routes/`:Defines API Endpoints
 - `src/controller/`:Handles Request Response
-- `src/service/`: Handles Bussiness Logic Of This API
+- `src/service/`: Handles Business Logic Of This API
 - `src/repository/`:Handles Database Level operation
 - `src/schema/`:Define Mongodb Schema
 - `src/utils/`: Defines All Custom error classes (like AppError bad Request,resourceNotFound etc ), Defines Centralized Response ,Defines Email sending functionality through Https via Brevo  
 - `src/config/`: Configures Object like Cloudinary, RazorPay,Multer etc 
 - `src/validator/`:Implement auth validators like isloggedin middleware, isAdmin  middleware  
 ## Key Engineering Highlights
-- **Reusable Error Classess & Consistent API Responses**:Used custom error classes like(App Error,badRequest Error) for throwing error instead of throwing random Errors And sending Consistent API Responses By Defining Success response ,Error Response in responses.js in utils folder and reusing that responses acrosss all the file
-- **Transactional Email Delivery Over Https**:Switched from Nodemailer SMTP to Brevo`s Https using Node's built in fetch() to work reliably with render's free tier network constrains
-- **Auth flow**:Instead having one JWT Token for login we are sending two seperate token An Access Token(short-lived-token) & Refresh Token so user does not require to login again and again
-- **Payment & Order Integration** Before verifying Actual Payment in our API we are verifying razorpay's cryptographic webhook signature so any one can not fake a payment for now we are just cancelling the order by marking its order status to **CANCELLED** without updating razorpay field`s in our database to maintain consitency with actual Razorpay Data because we are not firing razorpay APIS on
+- **Reusable Error Classes & Consistent API Responses**:Used custom error Classes like(App Error,badRequest Error) for throwing error instead of throwing random Errors And sending Consistent API Responses By Defining Success response ,Error Response in responses.js in utils folder and reusing that responses across all the file
+- **Transactional Email Delivery Over HTTPS**:Switched from Nodemailer SMTP to Brevo`s Https using Node's built in fetch() to work reliably with render's free tier network constraints
+- **Auth Flow**:Instead having one JWT Token for login we are sending two separate token An Access Token(short-lived-token) & Refresh Token so user does not require to login again and again
+- **Auth Validations** :Implemented isloggedin middleware to make user session secure and added isAdmin middleware for authorization
+- **Mongoose Schema Design**: Designed mongoose schemas for core ecommerce entities like(User,Product,Cart,Order)etc with order's and cart's documents referring user's document and cart's and order's documents are also referring product`s documents so we can maintain the integrity of data and applied constraints like unique ,required,trim,lowercase,default etc
+- **Payment & Order Integration** Before verifying Actual Payment in our server we are verifying razorpay's cryptographic webhook signature so any one can not fake a payment for now we are just cancelling the order by marking it's order status to **CANCELLED** without updating razorpay fields in our database to maintain consistency with actual Razorpay Data because we are not firing razorpay APIS on
 order cancellation
-
+- **Image Upload** : Uploaded image to Cloudinary using Cloudinary+Multer
+while creating or updating Product with images in database we have call the cloudinary uploader function asynchronously so js did not have to wait for images files to uploaded successfully on cloudinay and js create product in database and give response to the user while the image file is still processing by run time(Node.js) in background and if promise get rejected then we have proper error handling using .catch method
+ (Note:we are uploading or updating image of product only. productImage field in mongoose Product schema is string and it can store only one image url in database 
+) 
 ## Getting Started 
 **Prerequisites**
-- [Nodejs](https://nodejs.org/) (v18 or higher required for uysing built in fetch())
-- Mongodb (Local Instance or Mongodb Atlas)
+- [Node.js](https://nodejs.org/) (v18 or higher required for using built in fetch())
+- MongoDB (Local Instance or MongoDB Atlas)
 - create free account on Razorpay,Cloudinary,Brevo (to test payments,image uploading,emails) 
 
 1. **Clone git repository**
