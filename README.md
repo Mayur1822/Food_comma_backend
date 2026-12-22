@@ -1,5 +1,5 @@
 # Food Comma Backend API
- - A Node.js & Express.js REST API for ecommerce/food-comma featuring JWT Refresh Token Rotation,RazorPay Payment Integration & Webhook Verification,Cloudinary Media uploads,
+ - A Node.js & Express.js REST API for ecommerce/food-comma featuring JWT Refresh Token Rotation,RazorPay Payment Integration(using Payment Links APIs) & Webhook Verification,Cloudinary Media uploads,
  Transactional Email through HTTPS via Brevo
 
  - **LIVE URL BASE API** [`https://food-comma-backend.onrender.com`](https://food-comma-backend.onrender.com)
@@ -7,7 +7,7 @@
 ## Tech Stack
 - **RunTime & FrameWork**:Node.js,Express.js
 - **DataBase & ODM**:MongoDB,Mongoose 
-- **Payment**:Razorpay Payment Integration & Webhook Verification
+- **Payment**:Razorpay Payment Integration(using Payment Links APIs) & Webhook Verification
 - **Media Uploads**:Cloudinary+Multer
 - **Email & Delivery**:transactional Email through HTTPS via Brevo
 - **Auth & Validation**:JWT(Access+Refresh Token),custom validation through isloggedin and isAdmin Middlewares
@@ -39,8 +39,7 @@ The Typical flow of this Node js API is
 - **Auth Flow**:Instead having one JWT Token for login we are sending two separate token An Access Token(short-lived-token) & Refresh Token so user does not require to login again and again
 - **Auth Validations** :Implemented isloggedin middleware to make user session secure and added isAdmin middleware for authorization
 - **Mongoose Schema Design**: Designed mongoose schemas for core ecommerce entities like(User,Product,Cart,Order)etc with order's and cart's documents referring user's document and cart's and order's documents are also referring product`s documents so we can maintain the integrity of data and applied constraints like unique ,required,trim,lowercase,default etc
-- **Payment & Order Integration** Before verifying Actual Payment in our server we are verifying razorpay's cryptographic webhook signature so any one can not fake a payment for now we are just cancelling the order by marking it's order status to **CANCELLED** without updating razorpay fields in our database to maintain consistency with actual Razorpay Data because we are not firing razorpay APIS on
-order cancellation
+- **Payment & Order Integration** Before verifying Actual Payment in our server we are verifying razorpay's cryptographic webhook signature so any one can not fake a payment for now we are just cancelling the order by marking it's order status to **CANCELLED** without updating razorpay fields in our database to maintain consistency with actual Razorpay Data because we are not firing razorpay Refund APIS on order cancellation (Note:Razorpay payments are done by using Payment Links APIs)
 - **Image Upload** : Uploaded image to Cloudinary using Cloudinary+Multer
 while creating or updating Product with images in database we have call the cloudinary uploader function asynchronously so js did not have to wait for images files to uploaded successfully on cloudinay and js create product in database and give response to the user while the image file is still processing by run time(Node.js) in background and if promise get rejected then we have proper error handling using .catch method
  (Note:we are uploading or updating image of product only. productImage field in mongoose Product schema is string and it can store only one image url in database 
