@@ -11,8 +11,7 @@ const internalServerError=require("../utils/internalServerError.js");
 async function registerUser(userDetails)
         {
             const user=await  findUser({
-                email:userDetails.email,
-                mobileNumber:userDetails.mobileNumber
+                email:userDetails.email
             });
             if(user)
             {

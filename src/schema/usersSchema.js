@@ -22,7 +22,6 @@ const usersSchema=new mongoose.Schema({
     mobileNumber:{
     type:String,
     required:[true,"mobile number must be provided"],
-    unique:[true,"mobilenumber is already in use"],
     minlength:[10,"mobile number must have minimum 10 numbers"],
     maxlength:[10,"mobile number must have maximum 10 numbers"]
     },
@@ -32,7 +31,7 @@ const usersSchema=new mongoose.Schema({
         unique:[true,"email is already in use"],
         lowercase:true,
         trim:true,
-         match:[/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,"please fill the valid email"]
+        match:[/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,"please fill the valid email"]
     },
     password:{
         type:String,
@@ -60,6 +59,7 @@ const usersSchema=new mongoose.Schema({
     },
     address:{
         type:String,
+        required:[true,"adress must be provided"],
         minlength:[10,"address should atleast be 10 character long"]
     }
 },{timestamps:true});
