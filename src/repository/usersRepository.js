@@ -6,13 +6,12 @@ const badRequestError=require("../utils/badRequestError.js");
     async function  findUser(pararameter)
     {
         try{
-        const response=await User.findOne({...pararameter});
-       return response; 
-    }catch(error){
+        const response= await User.findOne({...pararameter});
+            return response; 
+}catch(error){
        console.log(error);
        
-        throw new internalServerError();
-       
+    throw new internalServerError();   
        
     }
 
@@ -26,7 +25,7 @@ try{
 console.log(error);
 if(error.name==='ValidationError'){
     let invalidParams=Object.keys(error.errors).map(params=>{
-     return `${error.errors[params].message},`        
+     return `${error.errors[params].message} `        
     })
     throw new badRequestError(invalidParams);
 }
@@ -35,16 +34,17 @@ throw new internalServerError();
 }
 async function updateUser(id,updateuser)
 
+
 {
     try{
-        const response=await User.findByIdAndUpdate(id,{$set:updateuser},{new:true});
+        const response=await User.findByIdAndUpdate(id,{$set:updateuser},{new:true,runValidators:true});
         return response;
     }catch(error)
     {
         console.log(error);
         if(error.name==='ValidationError'){
     let invalidParams=Object.keys(error.errors).map(params=>{
-     return `${error.errors[params].message},`        
+     return `${error.errors[params].message}`        
     })
     throw new badRequestError(invalidParams);
 }

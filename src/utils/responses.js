@@ -1,4 +1,5 @@
 const AppError=require("../utils/AppError.js");
+const internalServerError=require("../utils/internalServerError.js")
 function successResponse(res,statusCode,message,response)
 {
     return res.status(statusCode).json({
@@ -13,7 +14,7 @@ console.log("Error Name : ",error.name);
     console.log("Error Message : ",error.message);
     console.log("Error Stack : ",error.stack);
     console.log("Whole Error",error);
-    if(error instanceof AppError){
+    if(error instanceof AppError && !(error instanceof internalServerError)){
         return res.status(error.statusCode).json({
             success:false,
             message:error.message,
@@ -23,11 +24,9 @@ console.log("Error Name : ",error.name);
     }
     return res.status(500).json({
         success:false,
-        message: "internal server error ",
+        message: "something went wrong try again later",
         data:{},
-        
-
-    })    
+        })    
 
 }
 module.exports={errorResponse,successResponse};

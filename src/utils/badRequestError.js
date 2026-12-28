@@ -1,13 +1,12 @@
 const AppError=require("./AppError");
-class BadRequestError extends AppError{
+class badRequestError extends AppError{
     constructor(invalidParams){
        let invalidParamsStr="";
-       invalidParams.forEach(params=>invalidParamsStr+=`${params}, 
-        `);
+       invalidParams.forEach(params=>invalidParamsStr+=`${params} `);
 
        super(`${invalidParamsStr}`,400);
     }
     
 
 }
-module.exports=BadRequestError;
+module.exports=badRequestError;

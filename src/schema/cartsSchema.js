@@ -2,7 +2,7 @@ const mongoose =require("mongoose");
 const cartsSchema=new mongoose.Schema({
     user:{
         type:mongoose.Schema.Types.ObjectId,
-        required:true,
+        required:[true,"userId must be provided"],
         ref:"User"
     },
     items:[
@@ -23,4 +23,4 @@ const cartsSchema=new mongoose.Schema({
 
 },{timestamps:true})
 const Cart=mongoose.model("Cart",cartsSchema);
-module.exports=Cart;
+module.exports=Cart;        

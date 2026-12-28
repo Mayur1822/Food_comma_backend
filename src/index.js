@@ -51,6 +51,21 @@ app.all("/*splat",(req,res)=>{
         message:"404 not found"
     })
 });
+app.use((err,req,res,next)=>{
+    if(err instanceof SyntaxError && "body" in err)
+      {
+        return res.status(400).json({
+        success:false,
+        message:"please send data in valid form",
+        data:{}
+    })
+      }
+    return res.status(500).json({
+        success:false,
+        message:"internal server error",
+        data:{}
+    })
+})
 app.listen(PORT,()=>{
 
     connectDb();

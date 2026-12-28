@@ -4,17 +4,17 @@ const bcrypt=require("bcrypt");
 const usersSchema=new mongoose.Schema({
     firstName:{
         type:String,
-        required:[true,"firstname is required"],
-        minlength:[5,"first name must have atleast 5 character"],
-        maxlength:[20,"first name must have less than or equals to  20 character"],
+        required:[true,"firstName must be provided"],
+        minlength:[5,"first Name must have atleast 5 character"],
+        maxlength:[20,"first Name must have less than or equals to  20 character"],
         lowercase:true,
         trim:true
     },
     lastName:{
         type :String,
-        required:[true,"lastname is required"],
-        minlength:[5, "last name must have atleast 5 character"],
-        maxlength:[20,"last name must have less than or equals to  20 character"],
+        required:[true,"lastName must be provided"],
+        minlength:[5, "last Name must have atleast 5 character"],
+        maxlength:[20,"last Name must have less than or equals to  20 character"],
         lowercase:true,
         trim:true,
 
@@ -22,8 +22,7 @@ const usersSchema=new mongoose.Schema({
     mobileNumber:{
     type:String,
     required:[true,"mobile number must be provided"],
-    minlength:[10,"mobile number must have minimum 10 numbers"],
-    maxlength:[10,"mobile number must have maximum 10 numbers"]
+    match:[/^(\d{10})$/,"all character must be number in mobileNumber and must have 10 character"],
     },
     email:{
         type:String,
@@ -68,10 +67,18 @@ usersSchema.pre('save',async function(){
         return;
     }
     const hashedPassword= await bcrypt.hash(this.password,10);
-    console.log(hashedPassword);
-    
     this.password=hashedPassword;
 });
+usersSchema.set("toJSON",{
+    transform:(doc,ret)=>{
+        delete ret.password;
+        delete ret.refreshToken;
+        delete ret.resetPasswordToken;
+        delete ret.resetPasswordTokenExpiry;
+        return ret;
+    }
+});
+
 const User= mongoose.model("User",usersSchema);
 module.exports=User;
 
