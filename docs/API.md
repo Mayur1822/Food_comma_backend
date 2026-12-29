@@ -178,3 +178,81 @@ curl.exe -i -X POST https://food-comma-backend.onrender.com/auth/login -H "Conte
     "data": {}
 }
 ```
+## Products
+### 3. Get All Products
+fetch all product from database
+- **Endpoints** `GET /products`
+- **Access** public
+#### Headers
+No Header Required 
+#### Request Body
+No Request Body Required
+#### cURL
+```bash
+curl.exe -i -X GET https://food-comma-backend.onrender.com/products
+```
+#### Success Response
+```json
+{
+    "success": true,
+    "message": " all product found successfully",
+    "data": [
+        {
+            "_id": "6b3377e97c1ea5e99c5b9cec",
+            "productName": "Margherita Pizza",
+            "description": "A classic Italian pizza topped with fresh mozzarella cheese, tomato sauce, and aromatic basil leaves.",
+            "productImage": "https://res.cloudinary.com/kzyadrds/image/upload/v1798535146/pizz_app/ouvb4uuonv2azh9x7sxl.png",
+            "imageStatus": "SUCCESSFULL",
+            "price": 199,
+            "category": "veg",
+            "inStock": true,
+            "quantity": 10,
+            "createdAt": "2026-12-29T09:05:45.980Z",
+            "updatedAt": "2026-12-29T09:05:46.924Z",
+            "__v": 0
+        },
+        {
+            "_id": "6b3378f37c1ea5e99c5b9ced",
+            "productName": "Peppy Paneer Pizza",
+            "description": "Loaded with spicy paneer cubes, crunchy capsicum, onions, and delicious cheese for an Indian-style pizza experience.",
+            "productImage": "https://res.cloudinary.com/kzyadrds/image/upload/v1798535411/pizz_app/vqevmen9f9ycamk6e5ki.png",
+            "imageStatus": "SUCCESSFULL",
+            "price": 279,
+            "category": "veg",
+            "inStock": true,
+            "quantity": 10,
+            "createdAt": "2026-12-29T09:10:11.247Z",
+            "updatedAt": "2026-12-29T09:10:11.978Z",
+            "__v": 0
+        },
+        {
+            "_id": "6b3379bb7c1ea5e99c5b9cee",
+            "productName": "Cheese Burst Pizza",
+            "description": "A cheese lover's delight featuring a soft crust filled with creamy cheese and topped with extra mozzarella.",
+            "productImage": "https://res.cloudinary.com/kzyadrds/image/upload/v1798535611/pizz_app/c1dfeekcrgc6vy1uo58c.png",
+            "imageStatus": "SUCCESSFULL",
+            "price": 329,
+            "category": "veg",
+            "inStock": true,
+            "quantity": 10,
+            "createdAt": "2026-12-29T09:13:31.579Z",
+            "updatedAt": "2026-12-29T09:13:32.859Z",
+            "__v": 0
+        }
+    ],
+    "error": {}
+}
+```
+#### Error Response
+|statusCode|ErrorType|Description|
+|:---|:---|:---|
+|`500`|`internalServerError`| Thrown when something went wrong in Server|
+#### internalServerError
+```json
+{
+    "success": false,
+    "message": "something went wrong try again later",
+    "data": {}
+}
+
+```
