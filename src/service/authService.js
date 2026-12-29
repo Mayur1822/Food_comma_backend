@@ -13,6 +13,9 @@ const badRequestError=require("../utils/badRequestError.js");
 const internalServerError = require("../utils/internalServerError.js");
 async function loginUser(userDetails)
 {
+    if(!userDetails.email||!userDetails.password){
+        throw new badRequestError(["email and password must be provided"])
+    }
     const user =await findUser({email:userDetails.email})
     if(!user){
         throw new resourceNotFoundError('User');
