@@ -10,8 +10,8 @@ async function createOrder(orderDetails){
         
         if (error.name==='ValidationError'){
             const invalidParams=Object.keys(error.errors).map(params=>error.errors[params].message);
-            throw new badRequestError(invalidParams);
-
+            console.log(invalidParams);
+            
         }
         throw new internalServerError();
      

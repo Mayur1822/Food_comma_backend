@@ -37,7 +37,8 @@ const ordersSchema=new mongoose.Schema({
     paymentMethod:{
      type:String,
      enum:['ONLINE','CASH'],
-     default:'ONLINE'
+     required:[true, "paymentMethod must be provided"]
+     
      
     },
     referenceId:{
@@ -77,7 +78,7 @@ const ordersSchema=new mongoose.Schema({
     },
     razorPayEventStatus:{
       type:String,
-      enum:['PENDING','FAILED','PROCESSED'] ,
+      enum:[null,'PENDING','FAILED','PROCESSED'] ,
       default:'PENDING' 
     }
 

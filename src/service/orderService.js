@@ -17,7 +17,9 @@ const {RAZOR_WEBHOOK_SECRET}=require("../config/serverConfig.js")
 const{sendEmail}=require("../utils/sendEmail.js")
 const {findUser:findUserRepository}=require("../repository/usersRepository.js")
 async function createOrder(userId,paymentMethod){
-
+      if(!paymentMethod||!(paymentMethod==='CASH'||paymentMethod==="ONLINE")){
+        throw new badRequestError(["paymentMethod must be provided and it must have value either 'CASH'or 'ONLINE'"]);
+      }
     const cart=await getCartByUserRepository(userId);
     if(!cart){
       throw new resourceNotFoundError('Cart');
@@ -74,6 +76,7 @@ async function createOrder(userId,paymentMethod){
     return order;
     }
     else{
+        orderObject.razorPayEventStatus=null;
         orderObject.referenceId=null;
         orderObject.razorpayPaymentStatus=null;
      const order= await createOrderRepository(orderObject);
@@ -195,6 +198,9 @@ async function cancelOrder(orderId,userId){
     if(!order){
         throw resourceNotFoundError('Order')
     }
+if(order.status===`CANCELED`){
+    throw new badRequestError(["order is alredy canceled"]);
+}    
 if(order.paymentMethod==='ONLINE'&& order.razorpayPaymentStatus==='CAPTURED'){
      
     const user =await findUserRepository({_id:userId})
@@ -206,8 +212,9 @@ if(order.paymentMethod==='ONLINE'&& order.razorpayPaymentStatus==='CAPTURED'){
   order.status='CANCELED'
   await order.save(); 
 
-
-const productInUpdate=order.items.map(async(orderItem)=>{
+if(order.razorpayPaymentStatus==='CAPTURED'||order.paymentMethod==="CASH")
+{
+    const productInUpdate=order.items.map(async(orderItem)=>{
         try{
            
        const addedQuantity=orderItem.product.quantity+orderItem.quantity;
@@ -219,7 +226,10 @@ const productInUpdate=order.items.map(async(orderItem)=>{
         }
     })
     await Promise.all(productInUpdate);
-    return order;
+    
+
+}
+return order;
      }
 
 module.exports={createOrder,getAllOrderOfUser,getOrder,updateOrderStaus,verifyPayment,cancelOrder};

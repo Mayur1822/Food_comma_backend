@@ -2,7 +2,7 @@
 - **Base URL** : `https://food-comma-backend.onrender.com`
 - **Authentication** : Cookie-Based-JWT (`isloggedin` middleware reads auth cookie send automatically by Postman/Browser after login) 
 > **Test Account** (use this if you want to skip registration  and jump directly to Login)
- > **Email**: `demo@food_comma.com`
+ > **Email**: `demofoodcomma@gmail.com`
  > **password**: `Demo@1234`
 ## Authentication
 ### 1. Register User (Create User)
@@ -29,7 +29,7 @@ Create user's account if not already registered hash the password create user's 
 curl.exe -i -X POST https://food-comma-backend.onrender.com/users -H "Content-Type:application/json" -c auth.txt -d '{
 "firstName":"Rohit",
 "lastName":"Kumar",
-"email":"rohit@food_comma.com",
+"email":"<YOUR_REAL_EMAIL>",
 "password":"rohit@123",
 "mobileNumber":"2233344669",
 "address":"Delhi india"
@@ -44,7 +44,7 @@ curl.exe -i -X POST https://food-comma-backend.onrender.com/users -H "Content-Ty
         "firstName": "rohit",
         "lastName": "kumar",
         "mobileNumber": "2233344669",
-        "email": "rohit@food_comma.com",
+        "email": "<YOUR_REAL_EMAIL>",
         "role": "USER",
         "address": "Delhi india",
         "_id": "6b325a2af135c861b28e48bb",
@@ -110,7 +110,7 @@ Verify password of authenticated user and sent (Access+Refresh)Token after verif
 #### cURL
 ```bash
 curl.exe -i -X POST https://food-comma-backend.onrender.com/auth/login -H "Content-Type: application/json" -c auth.txt -d '{
-"email":"demo@food_comma.com",
+"email":"demofoodcomma@gmail.com",
 "password":"Demo@1234"
 }'  
 ```
@@ -123,7 +123,7 @@ curl.exe -i -X POST https://food-comma-backend.onrender.com/auth/login -H "Conte
         "userRole": "USER",
         "userData": {
             "userId": "6b2d2c0f2b77698841df4184",
-            "email": "demo@food_comma.com"
+            "email": "demofoodcomma@gmail.com"
         }
     },
     "error": {}
@@ -259,7 +259,7 @@ curl.exe -i -X GET https://food-comma-backend.onrender.com/products
 ## Cart
 ### 4. Modify Cart(Add or Remove Product(Items) from Cart)
 Authenticated user **Add** or **Remove** Product from Cart
- - **Endpoint** `POST /carts/:operation:/productId`
+ - **Endpoint** `POST /carts/:operation/:productId`
  - **Access** Protected  (**JWT Cookie** based auth sent automatically by PostMan or Browser or via `-b auth.txt` after successfull **Login** or **Registration** );
   #### Headers
 |Header|Value|Required|
@@ -403,6 +403,169 @@ curl.exe -i -X POST https://food-comma-backend.onrender.com/carts/add/6b3379bb7c
     "data": {},
     "error": {
         "statusCode": 404
+    }
+}
+```
+#### unauthenticatedError
+#### 1 . AuthToken is not provide
+```json
+{
+    "success": false,
+    "message": "token not provided",
+    "data": {},
+    "error": {
+        "statusCode": 401
+    }
+}
+```
+#### 2 .AuthToken is invalid
+```json
+{
+    "success": false,
+    "message": "Invalid auth token",
+    "data": {}
+}
+```
+#### internalServer Error
+```json
+{
+    "success": false,
+    "message": "something went wrong try again later",
+    "data": {}
+}
+```
+## Order
+### 5. Create Order
+Create Order from authenticated users's active cart and create **Razorpay PatymentLink** and send it to customer through **Razorpay's** eamil and sms if **PaymentMethod** is **ONLINE**
+ - **Endpoint** `POST /orders`
+ - **Access** Protected  (**JWT Cookie** based auth sent automatically by PostMan or Browser or via `-b auth.txt` after successful **Login** or **Registration** );
+  #### Headers
+|Header|Value|Required|
+|:---|:---|:---|
+|`Content-Type`|`application/json`|Yes|
+|`Cookie`|`accessToken`=`<token>`,`refreshToken`=`<token>`|Yes|
+
+
+(**Note**: both(**access+refresh**)Tokens(**JWT Cookies**) send automatically by PostMan or Browser or via `-b auth.txt` after successful ****Login** or **Registration**  )
+#### Request Body
+|Field|Type|Required|Description|
+|:---|:---|:---|:---|
+|`paymentMethod`|String|Yes|accept only **ONLINE** OR **CASH** as value|
+#### cURL
+```bash
+curl.exe -i -X POST https://food-comma-backend.onrender.com/orders -H "Content-Type: application/json" -b auth.txt -d '{
+"paymentMethod":"ONLINE"
+}'
+```
+#### Success Response
+#### 1.When Payment Method is ONLINE
+```json
+{
+    "success": true,
+    "message": "order placed successfully",
+    "data": {
+        "user": "6b2d2c0f2b77698841df4184",
+        "items": [
+            {
+                "product": "6b3379bb7c1ea5e99c5b9cee",
+                "quantity": 1,
+                "_id": "6b34c780d56910688ae6f1eb"
+            }
+        ],
+        "totalPrice": 329,
+        "status": "ORDERED",
+        "address": "india delhi lajpatnagar",
+        "paymentMethod": "ONLINE",
+        "referenceId": "1798621055511",
+        "razorpayPaymentId": null,
+        "razorpayPaymentLinkId": "plink_UICTXjrB7TIVtl",
+        "razorpayPaymentStatus": "CREATED",
+        "razorpayRefundId": null,
+        "razorpayRefundStatus": null,
+        "razorpayEventId": null,
+        "razorpayEventType": null,
+        "razorPayEventStatus": "PENDING",
+        "_id": "6b34c780d56910688ae6f1ea",
+        "createdAt": "2026-12-30T08:57:36.259Z",
+        "updatedAt": "2026-12-30T08:57:36.305Z",
+        "__v": 0
+    },
+    "error": {}
+}
+```
+#### 2.When Payment Method is CASH
+```json
+{
+    "success": true,
+    "message": "order placed successfully",
+    "data": {
+        "user": "6b2d2c0f2b77698841df4184",
+        "items": [
+            {
+                "product": "6b3379bb7c1ea5e99c5b9cee",
+                "quantity": 1,
+                "_id": "6b34cc328d5120c97c348921"
+            }
+        ],
+        "totalPrice": 329,
+        "status": "ORDERED",
+        "address": "india delhi lajpatnagar",
+        "paymentMethod": "CASH",
+        "referenceId": null,
+        "razorpayPaymentId": null,
+        "razorpayPaymentLinkId": null,
+        "razorpayPaymentStatus": null,
+        "razorpayRefundId": null,
+        "razorpayRefundStatus": null,
+        "razorpayEventId": null,
+        "razorpayEventType": null,
+        "razorPayEventStatus": null,
+        "_id": "6b34cc328d5120c97c348920",
+        "createdAt": "2026-12-30T09:17:38.846Z",
+        "updatedAt": "2026-12-30T09:17:38.846Z",
+        "__v": 0
+    },
+    "error": {}
+}
+```
+(**Note** **paymentMethod** is CASH **referenceId** and **razorpayPaymentLinkId** are null )
+#### Error Response
+|statusCode|ErrorType|Description|
+|:---|:---|:---|
+|`400`|`badRequestError`|Thrown when paymentMethod is not provided or invalid value provided. No product added to the cart Or product is out of stock at the time of order placing|
+|`401`|`unauthenticatedError`|Thrown when auth token is not provided or invalid|
+|`500`|`internalServerError`|Thrown when something went wrong in server|
+#### badRequestError
+#### 1. When paymentMethod is not provided or it is provided value other than CASH or ONLINE
+```json
+{
+    "success": false,
+    "message": "paymentMethod must be provided and it must have value either 'CASH'or 'ONLINE' ",
+    "data": {},
+    "error": {
+        "statusCode": 400
+    }
+}
+```
+#### 2. When No Product is Added to Cart
+```json
+{
+    "success": false,
+    "message": "add product to cart to place order ",
+    "data": {},
+    "error": {
+        "statusCode": 400
+    }
+}
+```
+#### 3 When product is out of stock at the time of order
+```json
+{
+    "success": false,
+    "message": "product is out of stock ",
+    "data": {},
+    "error": {
+        "statusCode": 400
     }
 }
 ```
