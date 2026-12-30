@@ -3,7 +3,8 @@ const {clearCartByUser:clearCartByUserRepository,getCartByUserId:getCartByUserRe
 const resourceNotFoundError=require("../utils/resourceNotFoundError.js");
 const badRequestError=require("../utils/badRequestError.js")
 const AppError=require("../utils/AppError.js")
-const {findProductById:findProductByIdRepository}=require("../repository/productRepository.js")
+const {findProductById:findProductByIdRepository}=require("../repository/productRepository.js");
+const mongoose = require("mongoose");
        
 function findItemsInCart(cart,productId){
   
@@ -20,6 +21,9 @@ async function getCartByUser(userId){
     return cart;
 }
 async function modifyCart(userId,productId,shouldAdd){
+    if(!(shouldAdd==='add'||shouldAdd==='remove')||!mongoose.isValidObjectId(productId)){
+        throw new badRequestError(["send valid productId and operation"]);
+    }
     const cart=await getCartByUserRepository(userId);
     if(!cart){
         throw new resourceNotFoundError('Cart');
@@ -32,10 +36,10 @@ async function modifyCart(userId,productId,shouldAdd){
     if(!product.inStock || product.quantity<=0){
       throw new badRequestError(["Product is out of stock"]);
     }
-    const quantityValue=shouldAdd?1:-1;
+    const quantityValue=shouldAdd==="add"?1:-1;
     let index=findItemsInCart(cart,productId);
             
-    if(shouldAdd) 
+    if(shouldAdd==="add") 
          {
                           
             if(index!=-1)

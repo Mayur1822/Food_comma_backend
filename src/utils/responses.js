@@ -14,6 +14,14 @@ console.log("Error Name : ",error.name);
     console.log("Error Message : ",error.message);
     console.log("Error Stack : ",error.stack);
     console.log("Whole Error",error);
+    if(error.name==="JsonWebTokenError"&& error.message==="invalid signature")
+    {
+        return res.status(401).json({
+            success:false,
+            message:"Invalid auth token",
+            data:{}
+        })
+    }
     if(error instanceof AppError && !(error instanceof internalServerError)){
         return res.status(error.statusCode).json({
             success:false,

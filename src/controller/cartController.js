@@ -10,7 +10,7 @@ async function getCartByUser(req,res){
 }
 async function modifyCart(req,res){
     try{
-        const cart=await modifyCartService(req.user.id,req.params.productId,req.params.operation==='add');
+        const cart=await modifyCartService(req.user.id,req.params.productId,req.params.operation);
         
 return successResponse(res,200,"cart modified successfully",cart);
 }catch(error){

@@ -256,3 +256,181 @@ curl.exe -i -X GET https://food-comma-backend.onrender.com/products
 }
 
 ```
+## Cart
+### 4. Modify Cart(Add or Remove Product(Items) from Cart)
+Authenticated user **Add** or **Remove** Product from Cart
+ - **Endpoint** `POST /carts/:operation:/productId`
+ - **Access** Protected  (**JWT Cookie** based auth sent automatically by PostMan or Browser or via `-b auth.txt` after successfull **Login** or **Registration** );
+  #### Headers
+|Header|Value|Required|
+|:---|:---|:---|
+|`Cookie`|`accessToken`=`<token>`,`refreshToken`=`<token>`|Yes|
+
+
+(**Note**: both(**access+refresh**)Tokens(**JWT Cookies**) send automatically by PostMan or Browser or via `-b auth.txt` after successful ****Login** or **Registration**  )
+#### Path Parameters
+|Parameter|Type|Required|Description|
+|:---|:---|:---|:----|
+|`operation`|String|Yes|Accept only **add** or **remove** as value|
+|`productId`|String|Yes|A valid MongoDB ObjectId|
+#### Request Body
+No Request Body Required
+#### cURL
+```bash
+curl.exe -i -X POST https://food-comma-backend.onrender.com/carts/add/6b3379bb7c1ea5e99c5b9cee -b auth.txt
+
+```
+#### Success Response 
+#### 1. when user add Product(operation===add) 
+```json
+{
+    "success": true,
+    "message": "cart modified successfully",
+    "data": {
+        "_id": "6b1b8919bd4345a7f39b5934",
+        "user": "6b1b8919bd4345a7f39b5933",
+        "items": [
+            {
+                "product": {
+                    "_id": "6b3379bb7c1ea5e99c5b9cee",
+                    "productName": "Cheese Burst Pizza",
+                    "description": "A cheese lover's delight featuring a soft crust filled with creamy cheese and topped with extra mozzarella.",
+                    "productImage": "https://res.cloudinary.com/kzyadrds/image/upload/v1798535611/pizz_app/c1dfeekcrgc6vy1uo58c.png",
+                    "imageStatus": "SUCCESSFULL",
+                    "price": 329,
+                    "category": "veg",
+                    "inStock": true,
+                    "quantity": 10,
+                    "createdAt": "2026-12-29T09:13:31.579Z",
+                    "updatedAt": "2026-12-29T09:13:32.859Z",
+                    "__v": 0
+                },
+                "quantity":2,
+                "_id": "6b33b0416c739232777a605b"
+            }
+        ],
+        "createdAt": "2026-12-11T05:24:41.764Z",
+        "updatedAt": "2026-12-29T13:06:09.557Z",
+        "__v": 49
+    },
+    "error": {}
+}
+```
+#### 2. when user remove Product(operation===remove)and quantity greater than 1
+```json
+{
+    "success": true,
+    "message": "cart modified successfully",
+    "data": {
+        "_id": "6b1b8919bd4345a7f39b5934",
+        "user": "6b1b8919bd4345a7f39b5933",
+        "items": [
+            {
+                "product": {...},
+                "quantity": 1, //quantity Decreased By 1
+                "_id": "6b33b1466c739232777a605d"
+            }
+        ],
+        "createdAt": "2026-12-11T05:24:41.764Z",
+        "updatedAt": "2026-12-29T13:18:44.209Z",
+        "__v": 51
+    },
+    "error": {}
+}
+```
+#### 3. when user remove Product(operation===remove)and quantity equal to 1
+```json
+{
+    "success": true,
+    "message": "cart modified successfully",
+    "data": {
+        "_id": "6b1b8919bd4345a7f39b5934",
+        "user": "6b1b8919bd4345a7f39b5933",
+        "items": [],
+        "createdAt": "2026-12-11T05:24:41.764Z",
+        "updatedAt": "2026-12-29T13:20:40.029Z",
+        "__v": 52
+    },
+    "error": {}
+}
+```
+#### Error Response
+|statusCode|ErrorType|Description|
+|:---|:---|:---|
+|`400`|`badRequestError`|Thrown when user send invalid **operation** or **productId** or both and also Thrown If the product is out of stock or product is not found for removal|
+|`404`|`resourceNotFoundError`|Thrown when  Product or Cart is not found|
+|`401`|`unauthenticatedError`|Thrown when auth token is not provided or invalid|
+|`500`|`internalServerError`| Thrown when something went wrong in Server|
+#### badRequestError
+#### 1.When operation or productId is mailformed
+```json
+{
+    "success": false,
+    "message": "send valid productId and operation ",
+    "data": {},
+    "error": {
+        "statusCode": 400
+    }
+}
+```
+#### 2.When product is out of Stock
+```json
+{
+    "success": false,
+    "message": "Product is out of stock ",
+    "data": {},
+    "error": {
+        "statusCode": 400
+    }
+}
+```
+#### 3. When Product is not found for removal
+```json
+{
+    "success": false,
+    "message": "Product is not found for removal ",
+    "data": {},
+    "error": {
+        "statusCode": 400
+    }
+}
+```
+#### resourceNotfoundError
+```json
+{
+    "success": false,
+    "message": "The Product Not Found ",
+    "data": {},
+    "error": {
+        "statusCode": 404
+    }
+}
+```
+#### unauthenticatedError
+#### 1 . AuthToken is not provide
+```json
+{
+    "success": false,
+    "message": "token not provided",
+    "data": {},
+    "error": {
+        "statusCode": 401
+    }
+}
+```
+#### 2 .AuthToken is invalid
+```json
+{
+    "success": false,
+    "message": "Invalid auth token",
+    "data": {}
+}
+```
+#### internalServer Error
+```json
+{
+    "success": false,
+    "message": "something went wrong try again later",
+    "data": {}
+}
+```
