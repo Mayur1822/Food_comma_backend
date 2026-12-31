@@ -30,6 +30,17 @@ console.log("Error Name : ",error.name);
             error:error
         })
     }
+    if(error.statusCode===429&&error.error.description==="test mode limit of 30 reached for payment_link"){
+        return res.status(429).json({
+            success:false,
+            message:"payment_link limit has been reached you can place order using 'CASH' method",
+            data:{},
+            error:{
+                statusCode:error.statusCode
+            }
+            
+        })
+    }
     return res.status(500).json({
         success:false,
         message: "something went wrong try again later",

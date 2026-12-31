@@ -534,6 +534,7 @@ curl.exe -i -X POST https://food-comma-backend.onrender.com/orders -H "Content-T
 |:---|:---|:---|
 |`400`|`badRequestError`|Thrown when paymentMethod is not provided or invalid value provided. No product added to the cart Or product is out of stock at the time of order placing|
 |`401`|`unauthenticatedError`|Thrown when auth token is not provided or invalid|
+|`429`|`Error(Too Many Requests Error)`|Thrown when PaymentLink generation reached to its limit| 
 |`500`|`internalServerError`|Thrown when something went wrong in server|
 #### badRequestError
 #### 1. When paymentMethod is not provided or it is provided value other than CASH or ONLINE
@@ -587,6 +588,17 @@ curl.exe -i -X POST https://food-comma-backend.onrender.com/orders -H "Content-T
     "success": false,
     "message": "Invalid auth token",
     "data": {}
+}
+```
+#### Error(Too Many Request Error)
+```json
+{
+    "success": false,
+    "message": "payment_link limit has been reached you can place order using 'CASH' method",
+    "data": {},
+    "error": {
+        "statusCode": 429
+    }
 }
 ```
 #### internalServer Error
