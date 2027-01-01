@@ -1,4 +1,17 @@
 # Food Comma Backend API Reference
+## Table Of Contents
+- [Base URL & Auth](#base-url--auth)
+- [Authentication](#authentication)
+  - [1 .Register User (Create User)](#1-register-user-create-user)
+  - [2. Login User](#2-login-user)
+- [Products](#products)
+  - [3. Get All Products](#3-get-all-products)
+- [Cart](#cart)
+  - [4. Modify Cart](#4-modify-cartadd-or-remove-productitems-from-cart)  
+- [Order](#order)
+  - [5.Create Order](#5-create-order)
+- [Error Handled](#error-handled)
+## Base URL & Auth
 - **Base URL** : `https://food-comma-backend.onrender.com`
 - **Authentication** : Cookie-Based-JWT (`isloggedin` middleware reads auth cookie send automatically by Postman/Browser after login) 
 > **Test Account** (use this if you want to skip registration  and jump directly to Login)
@@ -59,7 +72,7 @@ curl.exe -i -X POST https://food-comma-backend.onrender.com/users -H "Content-Ty
 #### Error Response
 |StatusCode|ErrorType|Description|
 |:---|:---|:---|
-|`409`|`AppError`|Thrown when user try to register with duplicate email|
+|`409`|`AppError(Conflict Error)`|Thrown when user try to register with duplicate email|
 |`400`|`badRequestError`|Thrown when required field is missing or request body data violates schema Constraint or entire request body is missing|
 |`500`|`internalServerError`|Thrown when something went wrong in Server|
 #### App Error(Conflict Error)
@@ -609,3 +622,12 @@ curl.exe -i -X POST https://food-comma-backend.onrender.com/orders -H "Content-T
     "data": {}
 }
 ```
+### Error Handled
+|statusCode|ErrorType|Description|
+|:---|:---|:---|
+|`400`|`badRequestError`|Thrown when **Request Body's Validation failed** or **Required field is not provided** in Request Body. Or when user try to add **Out of Stock** Product in Cart .Or when user try to Order **Out of Stock** Product from Cart . Or When user try to **Remove Product** which is not in cart|
+|`401`|`unauthenticatedError`|Thrown when **Auth Token** is not provided or invalid| 
+|`409`|`AppError(Conflict Error)`|Thrown when user try to **Register with duplicate Email**|
+|`404`|`resourceNotFoundError`|Thrown when requested **Resource** like(User,Product,Cart,Order) or **API Endpoint** Not found on the server|
+|`429`|`Error(Too Many Requests Error)`|Thrown when **PaymentLink** generation reached to its limit|
+|`500`|`internalServerError`|Thrown when something went wrong in server|

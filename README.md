@@ -2,8 +2,9 @@
  - A Node.js & Express.js REST API for ecommerce/food-comma featuring JWT Refresh Token Rotation,RazorPay Payment Integration(using Payment Links APIs) & Webhook Verification,Cloudinary Media uploads,
  Transactional Email through HTTPS via Brevo
 
- - **LIVE URL BASE API** [`https://food-comma-backend.onrender.com`](https://food-comma-backend.onrender.com)
+ - **LIVE URL BASE API** : [`https://food-comma-backend.onrender.com`](https://food-comma-backend.onrender.com)
  *(Note:Live API is hosted on render free instance so it will take 30 -50 sec to spin up for first request after inactivity )*
+- **API Documentation** : [docs/API.md](./docs/API.md)
 ## Tech Stack
 - **RunTime & FrameWork**:Node.js,Express.js
 - **DataBase & ODM**:MongoDB,Mongoose 
